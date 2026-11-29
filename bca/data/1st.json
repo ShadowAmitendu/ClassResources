@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "lastUpdated": "November 24, 2026"
+    "lastUpdated": "November 29, 2026"
   },
   "syllabus": [
     {
@@ -14,7 +14,7 @@
     {
       "type": "dir",
       "name": "1. Programming for Problem Solving using C Language",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/1st/notes/1. Programming for Problem Solving using C Language",
+      "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language",
       "children": [
         {
           "type": "file",
@@ -63,7 +63,7 @@
     {
       "type": "dir",
       "name": "2. Digital Electronics",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/1st/notes/2. Digital Electronics",
+      "path": "bca/semesters/1st/notes/2. Digital Electronics",
       "children": [
         {
           "type": "file",
@@ -106,7 +106,7 @@
     {
       "type": "dir",
       "name": "3. English & Professional Communication",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/1st/notes/3. English & Professional Communication",
+      "path": "bca/semesters/1st/notes/3. English & Professional Communication",
       "children": [
         {
           "type": "file",

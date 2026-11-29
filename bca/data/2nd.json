@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "lastUpdated": "November 24, 2026"
+    "lastUpdated": "November 29, 2026"
   },
   "syllabus": [
     {
@@ -14,32 +14,45 @@
     {
       "type": "dir",
       "name": "1. Basics of Web Design Using HTML5, CSS3, JavaScript",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript",
-      "children": []
-    },
-    {
-      "type": "dir",
-      "name": "2. Computer Architecture",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/2nd/notes/2. Computer Architecture",
-      "children": []
-    },
-    {
-      "type": "dir",
-      "name": "3. Basic Mathematics & Statistics",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/2nd/notes/3. Basic Mathematics & Statistics",
-      "children": []
-    },
-    {
-      "type": "dir",
-      "name": "4. Organizational Behaviour",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/2nd/notes/4. Organizational Behaviour",
-      "children": []
-    },
-    {
-      "type": "dir",
-      "name": "5. English & Professional Communication",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/2nd/notes/5. English & Professional Communication",
-      "children": []
+      "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript",
+      "children": [
+        {
+          "type": "file",
+          "name": "BCAC102_Module1_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module1_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module1_Notes.pdf"
+        },
+        {
+          "type": "file",
+          "name": "BCAC102_Module2_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module2_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module2_Notes.pdf"
+        },
+        {
+          "type": "file",
+          "name": "BCAC102_Module3_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module3_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module3_Notes.pdf"
+        },
+        {
+          "type": "file",
+          "name": "BCAC102_Module4_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module4_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module4_Notes.pdf"
+        },
+        {
+          "type": "file",
+          "name": "BCAC102_Module5_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module5_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module5_Notes.pdf"
+        },
+        {
+          "type": "file",
+          "name": "BCAC102_Module6_Notes.pdf",
+          "path": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module6_Notes.pdf",
+          "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module6_Notes.pdf"
+        }
+      ]
     }
   ],
   "assignments": [],

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "lastUpdated": "November 24, 2026"
+    "lastUpdated": "November 29, 2026"
   },
   "syllabus": [
     {
@@ -14,12 +14,12 @@
     {
       "type": "dir",
       "name": "Exam Notes",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes",
+      "path": "bca/semesters/6th/notes/Exam Notes",
       "children": [
         {
           "type": "dir",
           "name": "CPM",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes/CPM",
+          "path": "bca/semesters/6th/notes/Exam Notes/CPM",
           "children": [
             {
               "type": "file",
@@ -50,7 +50,7 @@
         {
           "type": "dir",
           "name": "CRM",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes/CRM",
+          "path": "bca/semesters/6th/notes/Exam Notes/CRM",
           "children": [
             {
               "type": "file",
@@ -87,7 +87,7 @@
         {
           "type": "dir",
           "name": "Java EE",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes/Java EE",
+          "path": "bca/semesters/6th/notes/Exam Notes/Java EE",
           "children": [
             {
               "type": "file",
@@ -130,7 +130,7 @@
         {
           "type": "dir",
           "name": "Networking",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes/Networking",
+          "path": "bca/semesters/6th/notes/Exam Notes/Networking",
           "children": [
             {
               "type": "file",
@@ -179,7 +179,7 @@
         {
           "type": "dir",
           "name": "UNIX",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Exam Notes/UNIX",
+          "path": "bca/semesters/6th/notes/Exam Notes/UNIX",
           "children": [
             {
               "type": "file",
@@ -236,7 +236,7 @@
     {
       "type": "dir",
       "name": "Extras",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Extras",
+      "path": "bca/semesters/6th/notes/Extras",
       "children": [
         {
           "type": "file",
@@ -249,7 +249,7 @@
     {
       "type": "dir",
       "name": "Major Subjects",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Major Subjects",
+      "path": "bca/semesters/6th/notes/Major Subjects",
       "children": [
         {
           "type": "file",
@@ -274,12 +274,12 @@
     {
       "type": "dir",
       "name": "Minor Subjects",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Minor Subjects",
+      "path": "bca/semesters/6th/notes/Minor Subjects",
       "children": [
         {
           "type": "dir",
           "name": "Marketing",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/notes/Minor Subjects/Marketing",
+          "path": "bca/semesters/6th/notes/Minor Subjects/Marketing",
           "children": [
             {
               "type": "file",
@@ -302,7 +302,7 @@
     {
       "type": "dir",
       "name": "CA1",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/assignments/CA1",
+      "path": "bca/semesters/6th/assignments/CA1",
       "children": [
         {
           "type": "file",
@@ -339,7 +339,7 @@
     {
       "type": "dir",
       "name": "CA2",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/assignments/CA2",
+      "path": "bca/semesters/6th/assignments/CA2",
       "children": [
         {
           "type": "file",
@@ -376,7 +376,7 @@
     {
       "type": "dir",
       "name": "PCA1",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/assignments/PCA1",
+      "path": "bca/semesters/6th/assignments/PCA1",
       "children": [
         {
           "type": "file",
@@ -389,7 +389,7 @@
     {
       "type": "dir",
       "name": "Presentations",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/6th/assignments/Presentations",
+      "path": "bca/semesters/6th/assignments/Presentations",
       "children": [
         {
           "type": "file",

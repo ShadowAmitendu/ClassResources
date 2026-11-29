@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "lastUpdated": "November 24, 2026"
+    "lastUpdated": "November 29, 2026"
   },
   "syllabus": [
     {
@@ -14,12 +14,12 @@
     {
       "type": "dir",
       "name": "1. Machine Learning",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/1. Machine Learning",
+      "path": "bca/semesters/7th/notes/1. Machine Learning",
       "children": [
         {
           "type": "dir",
           "name": "Module wise Notes",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/1. Machine Learning/Module wise Notes",
+          "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes",
           "children": [
             {
               "type": "file",
@@ -70,12 +70,12 @@
     {
       "type": "dir",
       "name": "2. Research Methedology",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/2. Research Methedology",
+      "path": "bca/semesters/7th/notes/2. Research Methedology",
       "children": [
         {
           "type": "dir",
           "name": "Module wise Compiled Notes",
-          "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes",
+          "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes",
           "children": [
             {
               "type": "file",
@@ -126,7 +126,7 @@
     {
       "type": "dir",
       "name": "3. CyberSecurity",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/3. CyberSecurity",
+      "path": "bca/semesters/7th/notes/3. CyberSecurity",
       "children": [
         {
           "type": "file",
@@ -163,7 +163,7 @@
     {
       "type": "dir",
       "name": "4. Consumer Behaviour",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/4. Consumer Behaviour",
+      "path": "bca/semesters/7th/notes/4. Consumer Behaviour",
       "children": [
         {
           "type": "file",
@@ -206,7 +206,7 @@
     {
       "type": "dir",
       "name": "5. Strategic Management",
-      "path": "C:/Users/amite/Development/ClassResources/bca/semesters/7th/notes/5. Strategic Management",
+      "path": "bca/semesters/7th/notes/5. Strategic Management",
       "children": [
         {
           "type": "file",

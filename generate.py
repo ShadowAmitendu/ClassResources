@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 SEMESTERS = ROOT / "bca" / "semesters"
 DATA = ROOT / "bca" / "data"
 CATEGORIES = ("syllabus", "notes", "assignments", "question-papers")
+SEMESTER_PLACEHOLDERS = {"1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"}
 
 
 def scan(folder: Path):
@@ -27,7 +28,7 @@ def scan(folder: Path):
             entries.append({
                 "type": "dir",
                 "name": path.name,
-                "path": path.as_posix(),
+                "path": path.relative_to(ROOT).as_posix(),
                 "children": scan(path),
             })
         elif path.is_file():
@@ -58,7 +59,7 @@ def generate():
         print(f"Generated {output.relative_to(ROOT).as_posix()}")
 
     for stale in DATA.glob("*.json"):
-        if stale.stem not in generated_names:
+        if stale.stem not in generated_names and stale.stem not in SEMESTER_PLACEHOLDERS:
             stale.unlink()
             print(f"Removed stale {stale.relative_to(ROOT).as_posix()}")
 
