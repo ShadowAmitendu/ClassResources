@@ -1,6 +1,11 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle() {
@@ -65,22 +70,28 @@ export function ThemeToggle() {
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={handleToggle}
-      aria-label="Toggle theme"
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="rounded-full"
-    >
-      <span
-        className={cn(
-          "inline-flex transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-          spinning && "rotate-[360deg] scale-90"
-        )}
-      >
-        {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
-      </span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleToggle}
+          aria-label="Toggle theme"
+          className="rounded-full"
+        >
+          <span
+            className={cn(
+              "inline-flex transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+              spinning && "rotate-[360deg] scale-90"
+            )}
+          >
+            {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          </span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {isDark ? "Switch to light mode" : "Switch to dark mode"}
+      </TooltipContent>
+    </Tooltip>
   );
 }

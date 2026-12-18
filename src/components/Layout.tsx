@@ -1,7 +1,14 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, GraduationCap, History, Info } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface LayoutProps {
@@ -36,20 +43,29 @@ export function Layout({
           <div className="flex h-16 items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {showBack ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  asChild
-                  className="-ml-2 rounded-full shrink-0"
-                >
-                  <Link to="/" aria-label="Back to resources" title="Back to resources">
-                    <ArrowLeft className="size-5" />
-                  </Link>
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      asChild
+                      className="-ml-2 rounded-full shrink-0"
+                    >
+                      <Link to="/" aria-label="Back to resources">
+                        <ArrowLeft className="size-5" />
+                      </Link>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Back to resources</TooltipContent>
+                </Tooltip>
               ) : (
-                <div className="hidden sm:grid size-9 place-items-center rounded-lg bg-primary/10 text-primary shrink-0">
+                <Link
+                  to="/"
+                  className="hidden sm:grid size-9 place-items-center rounded-lg bg-primary/10 text-primary shrink-0 hover:bg-primary/15 transition-colors"
+                  aria-label="Class Resources Home"
+                >
                   <GraduationCap className="size-5" />
-                </div>
+                </Link>
               )}
               <h1 className="text-lg sm:text-xl font-semibold tracking-tight truncate">
                 {title}
@@ -57,33 +73,54 @@ export function Layout({
             </div>
 
             {subtitle && (
-              <span className="hidden md:inline-flex items-center rounded-full border bg-muted/60 px-3 py-1 text-xs font-semibold tracking-wider text-muted-foreground">
+              <Badge
+                variant="secondary"
+                className="hidden md:inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-wider"
+              >
                 {subtitle}
-              </span>
+              </Badge>
             )}
 
             <div className="flex items-center gap-1 shrink-0">
-              <Button variant="ghost" size="icon" asChild className="rounded-full">
-                <Link to="/about" aria-label="About this site" title="About">
-                  <Info className="size-5" />
-                </Link>
-              </Button>
-              <Button variant="ghost" size="icon" asChild className="rounded-full">
-                <Link to="/changelog" aria-label="Open changelog" title="Changelog">
-                  <History className="size-5" />
-                </Link>
-              </Button>
-              <Button variant="ghost" size="icon" asChild className="rounded-full">
-                <a
-                  href="https://github.com/ShadowAmitendu/ClassResources"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open GitHub repository"
-                  title="GitHub Repository"
-                >
-                  <GitHubIcon className="size-5" />
-                </a>
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" asChild className="rounded-full">
+                    <Link to="/about" aria-label="About this site">
+                      <Info className="size-5" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>About</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" asChild className="rounded-full">
+                    <Link to="/changelog" aria-label="Open changelog">
+                      <History className="size-5" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Changelog</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" asChild className="rounded-full">
+                    <a
+                      href="https://github.com/ShadowAmitendu/ClassResources"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open GitHub repository"
+                    >
+                      <GitHubIcon className="size-5" />
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>GitHub Repository</TooltipContent>
+              </Tooltip>
+
+              <Separator orientation="vertical" className="h-5 mx-1" />
               <ThemeToggle />
             </div>
           </div>

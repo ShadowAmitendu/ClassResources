@@ -12,6 +12,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   CATEGORIES,
   downloadCategoryZip,
   flattenFiles,
@@ -93,41 +98,43 @@ function TreeNode({ node, query, expandAllSignal }: TreeNodeProps) {
 
   return (
     <li>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium bg-muted/40 hover:bg-muted/80 transition-colors text-left cursor-pointer"
-      >
-        {open ? (
-          <FolderOpen className="size-4.5 shrink-0 text-primary" />
-        ) : (
-          <Folder className="size-4.5 shrink-0 text-muted-foreground" />
-        )}
-        <span className="flex-1 min-w-0 truncate">{node.name}</span>
-        <Badge variant="secondary" className="rounded-full text-[11px] px-2">
-          {fileCount}
-        </Badge>
-        <ChevronDown
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-            open && "rotate-180"
-          )}
-        />
-      </button>
-
-      {open && (
-        <ul className="tree-branch pl-7 border-t divide-y divide-border/70">
-          {node.children.map((child) => (
-            <TreeNode
-              key={child.path || child.name}
-              node={child}
-              query={query}
-              expandAllSignal={expandAllSignal}
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium bg-muted/40 hover:bg-muted/80 transition-colors text-left cursor-pointer"
+          >
+            {open ? (
+              <FolderOpen className="size-4.5 shrink-0 text-primary" />
+            ) : (
+              <Folder className="size-4.5 shrink-0 text-muted-foreground" />
+            )}
+            <span className="flex-1 min-w-0 truncate">{node.name}</span>
+            <Badge variant="secondary" className="rounded-full text-[11px] px-2">
+              {fileCount}
+            </Badge>
+            <ChevronDown
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                open && "rotate-180"
+              )}
             />
-          ))}
-        </ul>
-      )}
+          </button>
+        </CollapsibleTrigger>
+
+        <CollapsibleContent>
+          <ul className="tree-branch pl-7 border-t divide-y divide-border/70">
+            {node.children.map((child) => (
+              <TreeNode
+                key={child.path || child.name}
+                node={child}
+                query={query}
+                expandAllSignal={expandAllSignal}
+              />
+            ))}
+          </ul>
+        </CollapsibleContent>
+      </Collapsible>
     </li>
   );
 }

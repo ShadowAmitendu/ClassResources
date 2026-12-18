@@ -1,22 +1,34 @@
+import * as React from "react";
 import {
   ChevronRight,
   Download,
   File,
   Folder,
   FolderOpen,
+  Loader2,
   Search,
   SearchX,
   type LucideIcon,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import {
   CATEGORIES,
+  downloadCategoryZip,
   flattenFiles,
   getFileMeta,
   resolveAssetUrl,
 } from "@/lib/resources";
-import type { ResourceFile, ResourceNode, SemesterData } from "@/types/resources";
+import type {
+  CategoryId,
+  ResourceFile,
+  ResourceNode,
+  SemesterData,
+  SemesterId,
+} from "@/types/resources";
 
 export interface ExplorerLevel {
   name: string;
@@ -34,18 +46,23 @@ export type ExplorerItem =
     };
 
 interface FolderExplorerViewProps {
+  semester: SemesterId;
   currentLevel: ExplorerLevel;
+  isRoot: boolean;
   data: SemesterData;
   searchQuery: string;
   onOpenFolder: (folder: ExplorerItem) => void;
 }
 
 export function FolderExplorerView({
+  semester,
   currentLevel,
+  isRoot,
   data,
   searchQuery,
   onOpenFolder,
 }: FolderExplorerViewProps) {
+  const [zipping, setZipping] = React.useState(false);
   const query = searchQuery.trim().toLowerCase();
 
   if (query) {
@@ -67,10 +84,14 @@ export function FolderExplorerView({
 
     return (
       <Card className="p-4 sm:p-6">
-        <div className="flex items-center gap-2 border-b pb-3 mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <Search className="size-4" />
-          <span className="text-foreground">Search Results ({matches.length})</span>
+        <div className="flex items-center justify-between gap-2 pb-3 text-sm font-semibold">
+          <div className="flex items-center gap-2">
+            <Search className="size-4 text-primary" />
+            <span>Search Results</span>
+          </div>
+          <Badge variant="secondary">{matches.length} found</Badge>
         </div>
+        <Separator className="mb-4" />
 
         {matches.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
@@ -97,7 +118,10 @@ export function FolderExplorerView({
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
                       <FileIcon className={`size-8 ${meta.colorClass}`} />
-                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${meta.badgeClass}`}>
+                      <Badge
+                        variant="outline"
+                        className={`text-[10px] px-1.5 py-0 ${meta.badgeClass}`}
+                      >
                         {meta.ext}
                       </Badge>
                     </div>
@@ -127,9 +151,55 @@ export function FolderExplorerView({
   const files = currentLevel.items.filter(
     (item): item is ResourceFile => item.type === "file"
   );
+  const totalInCurrentFolder = flattenFiles(currentLevel.items as ResourceNode[]).length;
+
+  const handleDownloadFolder = async () => {
+    if (zipping || totalInCurrentFolder === 0) return;
+    setZipping(true);
+    try {
+      const slug = currentLevel.name.toLowerCase().replace(/[^a-z0-9]+/g, "_") as CategoryId;
+      const ok = await downloadCategoryZip(
+        slug,
+        semester,
+        currentLevel.items as ResourceNode[]
+      );
+      if (ok) toast.success("Folder archive ready");
+    } catch (err) {
+      console.error(err);
+      toast.error("Error zipping folder");
+    } finally {
+      setZipping(false);
+    }
+  };
 
   return (
     <Card className="p-4 sm:p-6 space-y-6">
+      {!isRoot && totalInCurrentFolder > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b">
+          <div>
+            <h2 className="text-base font-semibold">{currentLevel.name}</h2>
+            <p className="text-xs text-muted-foreground">
+              {folders.length > 0 && `${folders.length} folder${folders.length === 1 ? "" : "s"} • `}
+              {totalInCurrentFolder} file{totalInCurrentFolder === 1 ? "" : "s"} total
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={zipping}
+            onClick={handleDownloadFolder}
+            className="rounded-full"
+          >
+            {zipping ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Download className="size-4" />
+            )}
+            <span>{zipping ? "Zipping…" : "Download folder"}</span>
+          </Button>
+        </div>
+      )}
+
       {folders.length === 0 && files.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
           <FolderOpen className="size-12 mb-3 opacity-40" />
@@ -142,11 +212,17 @@ export function FolderExplorerView({
         <>
           {folders.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center gap-2 border-b pb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Folder className="size-4" />
-                <span className="text-foreground">Folders ({folders.length})</span>
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <Folder className="size-4" />
+                  <span className="text-foreground">Folders</span>
+                </div>
+                <Badge variant="secondary" className="rounded-full">
+                  {folders.length}
+                </Badge>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <Separator />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
                 {folders.map((folder) => {
                   const fileCount = flattenFiles(folder.children || []).length;
                   const FolderGlyph = folder.categoryIcon || Folder;
@@ -178,11 +254,17 @@ export function FolderExplorerView({
 
           {files.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center gap-2 border-b pb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <File className="size-4" />
-                <span className="text-foreground">Files ({files.length})</span>
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <File className="size-4" />
+                  <span className="text-foreground">Files</span>
+                </div>
+                <Badge variant="secondary" className="rounded-full">
+                  {files.length}
+                </Badge>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <Separator />
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
                 {files.map((file) => {
                   const meta = getFileMeta(file.name);
                   const FileIcon = meta.Icon;
