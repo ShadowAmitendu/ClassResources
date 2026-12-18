@@ -216,12 +216,12 @@ export function ResourceSubmissionForm({
               <span>Submit via GitHub Issue</span>
             </Button>
 
-            <Button variant="ghost" size="sm" asChild>
+            <Button size="sm" asChild>
               <a
                 href={BLANK_SUBMISSION_ISSUE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="gap-1.5 text-xs text-muted-foreground"
+                className="gap-1.5 text-xs"
               >
                 <span>Open blank GitHub form</span>
                 <ExternalLink className="size-3.5" />

@@ -319,7 +319,6 @@ export function TreeExplorerView({
               {totalCount > 0 ? (
                 <Button
                   size="sm"
-                  variant="outline"
                   disabled={Boolean(downloadingKey)}
                   onClick={() => onDownloadCategory(cat.id, cat.allFiles)}
                   className="h-7 px-2.5 text-xs shrink-0"

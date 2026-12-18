@@ -59,7 +59,6 @@ export function Layout({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant="ghost"
                       size="icon"
                       asChild
                       className="-ml-2 size-8 shrink-0"
@@ -123,7 +122,7 @@ export function Layout({
           <div className="flex items-center gap-1 shrink-0">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" asChild className="size-8">
+                <Button size="icon" asChild className="size-8">
                   <a
                     href={GITHUB_REPO_URL}
                     target="_blank"

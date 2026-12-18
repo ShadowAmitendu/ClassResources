@@ -167,7 +167,6 @@ export function HomePage() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
                 size="icon"
                 onClick={explorer.toggleExpandAll}
                 aria-label={
@@ -211,7 +210,6 @@ export function HomePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant="ghost"
                     size="sm"
                     onClick={explorer.clearSelection}
                     className="h-8 text-xs"

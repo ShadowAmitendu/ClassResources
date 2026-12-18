@@ -67,7 +67,6 @@ export function ThemeToggle() {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="ghost"
           size="icon"
           onClick={handleToggle}
           aria-label="Toggle theme"
