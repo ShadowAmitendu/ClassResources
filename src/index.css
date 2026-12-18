@@ -80,6 +80,7 @@
 
 @layer base {
   html {
+    overflow-y: scroll;
     scroll-padding-top: 5rem;
   }
   * {
