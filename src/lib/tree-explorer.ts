@@ -1,9 +1,17 @@
 import * as React from "react";
-import { CATEGORIES } from "@/lib/resources";
+import { toast } from "sonner";
+import {
+  CATEGORIES,
+  downloadResourcesZip,
+  loadSemesterIndex,
+} from "@/lib/resources";
 import type {
+  CategoryId,
+  ProgramId,
   ResourceFile,
   ResourceNode,
   SemesterData,
+  SemesterId,
 } from "@/types/resources";
 
 export type CheckState = boolean | "indeterminate";
@@ -26,7 +34,7 @@ export type ProjectedNode =
     };
 
 export interface ProjectedCategory {
-  id: (typeof CATEGORIES)[number]["id"];
+  id: CategoryId;
   title: string;
   icon: (typeof CATEGORIES)[number]["icon"];
   allFiles: ResourceFile[];
@@ -170,16 +178,47 @@ export function projectSemesterTree(
   return { categories, allFiles };
 }
 
-export function useTreeExplorer(
-  data: SemesterData | null,
+export function useResourceExplorer(
+  program: ProgramId,
+  semester: SemesterId,
   searchQuery: string
 ) {
+  const [data, setData] = React.useState<SemesterData | null>(null);
+  const [loading, setLoading] = React.useState<boolean>(true);
+  const [error, setError] = React.useState<boolean>(false);
   const [expandedPaths, setExpandedPaths] = React.useState<Set<string>>(
     () => new Set()
   );
   const [selectedPaths, setSelectedPaths] = React.useState<Set<string>>(
     () => new Set()
   );
+  const [downloadingKey, setDownloadingKey] = React.useState<string | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(false);
+    setExpandedPaths(new Set());
+    setSelectedPaths(new Set());
+
+    loadSemesterIndex(program, semester)
+      .then((json) => {
+        if (active) setData(json);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [program, semester]);
 
   const allFolderPaths = React.useMemo(
     () => collectAllFolderPaths(data),
@@ -222,26 +261,90 @@ export function useTreeExplorer(
     setSelectedPaths(new Set());
   }, []);
 
-  const resetExplorer = React.useCallback(() => {
-    setExpandedPaths(new Set());
-    setSelectedPaths(new Set());
-  }, []);
-
   const projection = React.useMemo(
     () => projectSemesterTree(data, searchQuery, expandedPaths, selectedPaths),
     [data, searchQuery, expandedPaths, selectedPaths]
   );
 
+  const runZipDownload = React.useCallback(
+    async (key: string, zipName: string, files: ResourceFile[], label?: string) => {
+      if (downloadingKey) return;
+      if (!files.length) {
+        toast.info("Nothing to download");
+        return;
+      }
+      setDownloadingKey(key);
+      try {
+        const ok = await downloadResourcesZip(zipName, files);
+        if (ok) {
+          toast.success(
+            label ??
+              `Downloaded ${files.length} file${files.length === 1 ? "" : "s"}`
+          );
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error("Error zipping files");
+      } finally {
+        setDownloadingKey(null);
+      }
+    },
+    [downloadingKey]
+  );
+
+  const downloadSelection = React.useCallback(async () => {
+    if (selectedPaths.size === 0) return;
+    const files = projection.allFiles.filter((f) => selectedPaths.has(f.path));
+    await runZipDownload(
+      "selection",
+      `selected_${program}_${semester}_sem.zip`,
+      files
+    );
+  }, [projection.allFiles, selectedPaths, program, semester, runZipDownload]);
+
+  const downloadCategory = React.useCallback(
+    async (categoryId: CategoryId, files: ResourceFile[]) => {
+      await runZipDownload(
+        `cat:${categoryId}`,
+        `${categoryId}_${semester}_sem.zip`,
+        files,
+        "Download ready"
+      );
+    },
+    [semester, runZipDownload]
+  );
+
+  const downloadFolder = React.useCallback(
+    async (folderName: string, filePaths: string[]) => {
+      const pathSet = new Set(filePaths);
+      const files = projection.allFiles.filter((f) => pathSet.has(f.path));
+      const slug = folderName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      await runZipDownload(
+        `folder:${folderName}`,
+        `${slug}_${semester}_sem.zip`,
+        files,
+        "Folder archive ready"
+      );
+    },
+    [projection.allFiles, semester, runZipDownload]
+  );
+
   return {
+    data,
+    loading,
+    error,
+    lastUpdated: data?.metadata?.lastUpdated,
     categories: projection.categories,
-    allFiles: projection.allFiles,
     totalFiles: projection.allFiles.length,
     allExpanded,
     selectedPaths,
+    downloadingKey,
     toggleFolder,
     toggleExpandAll,
     toggleFiles,
     clearSelection,
-    resetExplorer,
+    downloadSelection,
+    downloadCategory,
+    downloadFolder,
   };
 }

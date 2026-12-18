@@ -92,9 +92,11 @@ export function flattenFiles(items: ResourceNode[]): ResourceFile[] {
   );
 }
 
-export function resolveAssetUrl(relativePath: string): string {
-  const base = import.meta.env.BASE_URL || manifest.base || "/";
-  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+export function resolveAssetUrl(
+  relativePath: string,
+  baseUrl: string = import.meta.env.BASE_URL || manifest.base || "/"
+): string {
+  const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   const cleanRel = relativePath.startsWith("/")
     ? relativePath.slice(1)
     : relativePath;
@@ -107,6 +109,13 @@ export interface FetchAdapter {
 
 export interface SaveArchiveAdapter {
   (blob: Blob, filename: string): void;
+}
+
+export interface ResourceAdapters {
+  fetchResource?: FetchAdapter;
+  saveArchive?: SaveArchiveAdapter;
+  baseUrl?: string;
+  now?: () => number;
 }
 
 const defaultFetchAdapter: FetchAdapter = (url) => fetch(url);
@@ -125,10 +134,12 @@ export function emptySemesterData(): SemesterData {
 export async function loadSemesterIndex(
   program: ProgramId,
   semester: SemesterId,
-  fetchAdapter: FetchAdapter = defaultFetchAdapter
+  adapters: Pick<ResourceAdapters, "fetchResource" | "baseUrl" | "now"> = {}
 ): Promise<SemesterData> {
-  const url = `${resolveAssetUrl(`${program}/data/${semester}.json`)}?t=${Date.now()}`;
-  const res = await fetchAdapter(url);
+  const fetchResource = adapters.fetchResource ?? defaultFetchAdapter;
+  const now = adapters.now ?? Date.now;
+  const url = `${resolveAssetUrl(`${program}/data/${semester}.json`, adapters.baseUrl)}?t=${now()}`;
+  const res = await fetchResource(url);
   if (res.status === 404) {
     return emptySemesterData();
   }
@@ -155,10 +166,7 @@ export function extractArchivePath(file: ResourceFile): string {
 export async function downloadResourcesZip(
   zipName: string,
   files: ResourceFile[],
-  adapters: {
-    fetchResource?: FetchAdapter;
-    saveArchive?: SaveArchiveAdapter;
-  } = {}
+  adapters: Pick<ResourceAdapters, "fetchResource" | "saveArchive" | "baseUrl"> = {}
 ): Promise<boolean> {
   if (!files.length) return false;
 
@@ -169,7 +177,7 @@ export async function downloadResourcesZip(
   await Promise.all(
     files.map(async (f) => {
       try {
-        const res = await fetchResource(resolveAssetUrl(f.path));
+        const res = await fetchResource(resolveAssetUrl(f.path, adapters.baseUrl));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const blob = await res.blob();
         zip.file(extractArchivePath(f) || f.name, blob);
@@ -182,22 +190,6 @@ export async function downloadResourcesZip(
   const content = await zip.generateAsync({ type: "blob" });
   saveArchive(content, zipName);
   return true;
-}
-
-export async function downloadCategoryZip(
-  categoryId: CategoryId,
-  semester: SemesterId,
-  nodes: ResourceNode[],
-  adapters?: {
-    fetchResource?: FetchAdapter;
-    saveArchive?: SaveArchiveAdapter;
-  }
-): Promise<boolean> {
-  return downloadResourcesZip(
-    `${categoryId}_${semester}_sem.zip`,
-    flattenFiles(nodes),
-    adapters
-  );
 }
 
 export interface FileTypeMeta {

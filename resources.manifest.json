@@ -1,5 +1,6 @@
 {
   "base": "/ClassResources/",
+  "siteUrl": "https://shadowamitendu.github.io/ClassResources",
   "githubRepoUrl": "https://github.com/ShadowAmitendu/ClassResources",
   "staticDirs": ["bca", "bba", "assets", "favicon_io"],
   "staticFiles": ["robots.txt", "sitemap.xml", "favicon.svg"],

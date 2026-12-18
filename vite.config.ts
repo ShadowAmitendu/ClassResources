@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import manifest from "./resources.manifest.json" with { type: "json" };
-import { copyRecursive, type ManifestConfig } from "./scripts/resource-index";
+import { copyRecursive, emitSeoFiles, type ManifestConfig } from "./scripts/resource-index";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const configManifest = manifest as ManifestConfig;
@@ -72,6 +72,7 @@ function classResourcesBuildPlugin(): Plugin {
           fs.copyFileSync(indexHtml, path.join(dist, alias));
         }
       }
+      emitSeoFiles(dist, configManifest);
     },
   };
 }

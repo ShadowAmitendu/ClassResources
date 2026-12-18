@@ -10,7 +10,6 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -41,81 +40,32 @@ import {
 } from "@/components/ui/tooltip";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
 import { NoticeBanner } from "@/components/NoticeBanner";
-import {
-  PROGRAMS,
-  SEMESTERS,
-  downloadResourcesZip,
-  loadSemesterIndex,
-} from "@/lib/resources";
-import { useTreeExplorer } from "@/lib/tree-explorer";
-import type { ProgramId, SemesterData, SemesterId } from "@/types/resources";
+import { PROGRAMS, SEMESTERS } from "@/lib/resources";
+import { useResourceExplorer } from "@/lib/tree-explorer";
+import type { ProgramId, SemesterId } from "@/types/resources";
 
 export function HomePage() {
   const [program, setProgram] = React.useState<ProgramId>("bca");
   const [semester, setSemester] = React.useState<SemesterId>("7th");
-  const [data, setData] = React.useState<SemesterData | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(true);
-  const [error, setError] = React.useState<boolean>(false);
   const [searchQuery, setSearchQuery] = React.useState<string>("");
-  const [zippingSelected, setZippingSelected] = React.useState<boolean>(false);
 
-  const explorer = useTreeExplorer(data, searchQuery);
+  const explorer = useResourceExplorer(program, semester, searchQuery);
 
-  React.useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(false);
+  const handleProgramChange = (val: string) => {
+    setProgram(val as ProgramId);
     setSearchQuery("");
-    explorer.resetExplorer();
-
-    loadSemesterIndex(program, semester)
-      .then((json) => {
-        if (active) setData(json);
-      })
-      .catch((err) => {
-        console.error(err);
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [program, semester, explorer.resetExplorer]);
-
-  const handleDownloadSelected = async () => {
-    if (zippingSelected || explorer.selectedPaths.size === 0) return;
-    const filesToDownload = explorer.allFiles.filter((f) =>
-      explorer.selectedPaths.has(f.path)
-    );
-    if (!filesToDownload.length) return;
-
-    setZippingSelected(true);
-    try {
-      const ok = await downloadResourcesZip(
-        `selected_${program}_${semester}_sem.zip`,
-        filesToDownload
-      );
-      if (ok) {
-        toast.success(
-          `Downloaded ${filesToDownload.length} selected file${
-            filesToDownload.length === 1 ? "" : "s"
-          }`
-        );
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Error zipping selected files");
-    } finally {
-      setZippingSelected(false);
-    }
   };
 
-  const footerUpdated = data?.metadata?.lastUpdated
-    ? `Updated ${data.metadata.lastUpdated}`
+  const handleSemesterChange = (val: string) => {
+    setSemester(val as SemesterId);
+    setSearchQuery("");
+  };
+
+  const footerUpdated = explorer.lastUpdated
+    ? `Updated ${explorer.lastUpdated}`
     : "Class Resources";
+
+  const zippingSelected = explorer.downloadingKey === "selection";
 
   return (
     <Layout
@@ -125,12 +75,13 @@ export function HomePage() {
     >
       <div className="space-y-6">
         <div role="status" aria-live="polite" className="sr-only">
-          {loading
+          {explorer.loading
             ? `Loading ${program.toUpperCase()} ${semester} semester resources`
             : searchQuery.trim()
               ? `Filtered ${program.toUpperCase()} ${semester} semester for ${searchQuery.trim()}`
               : `Showing ${explorer.totalFiles} files for ${program.toUpperCase()} ${semester} semester`}
         </div>
+
         {/* Page Heading + Program & Semester Selectors */}
         <div className="space-y-4">
           <div className="flex flex-col gap-1">
@@ -148,12 +99,8 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Program Dropdown (BCA / BBA) */}
             <div className="w-32 sm:w-36">
-              <Select
-                value={program}
-                onValueChange={(val) => setProgram(val as ProgramId)}
-              >
+              <Select value={program} onValueChange={handleProgramChange}>
                 <SelectTrigger aria-label="Select program" className="h-9 font-medium">
                   <SelectValue placeholder="Program" />
                 </SelectTrigger>
@@ -168,10 +115,7 @@ export function HomePage() {
             </div>
 
             <div className="md:hidden flex-1 min-w-[160px]">
-              <Select
-                value={semester}
-                onValueChange={(val) => setSemester(val as SemesterId)}
-              >
+              <Select value={semester} onValueChange={handleSemesterChange}>
                 <SelectTrigger aria-label="Select semester" className="w-full h-9">
                   <SelectValue placeholder="Select semester" />
                 </SelectTrigger>
@@ -186,10 +130,7 @@ export function HomePage() {
             </div>
 
             <div className="hidden md:block">
-              <Tabs
-                value={semester}
-                onValueChange={(val) => setSemester(val as SemesterId)}
-              >
+              <Tabs value={semester} onValueChange={handleSemesterChange}>
                 <TabsList className="h-9">
                   {SEMESTERS.map((sem) => (
                     <TabsTrigger
@@ -321,8 +262,8 @@ export function HomePage() {
                 </Button>
                 <Button
                   size="sm"
-                  disabled={zippingSelected}
-                  onClick={handleDownloadSelected}
+                  disabled={Boolean(explorer.downloadingKey)}
+                  onClick={explorer.downloadSelection}
                   className="h-8 text-xs"
                 >
                   {zippingSelected ? (
@@ -340,13 +281,13 @@ export function HomePage() {
         </AnimatePresence>
 
         {/* Main Content */}
-        {loading ? (
+        {explorer.loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
               <Skeleton key={n} className="h-28 w-full rounded-lg" />
             ))}
           </div>
-        ) : error || !data ? (
+        ) : explorer.error || !explorer.data ? (
           <Alert variant="destructive" className="p-6">
             <AlertTriangle className="size-5" />
             <AlertTitle className="text-base">Error loading files</AlertTitle>
@@ -366,10 +307,12 @@ export function HomePage() {
                   transition={{ duration: 0.16 }}
                 >
                   <TreeExplorerView
-                    semester={semester}
                     categories={explorer.categories}
+                    downloadingKey={explorer.downloadingKey}
                     onToggleFolder={explorer.toggleFolder}
                     onToggleFiles={explorer.toggleFiles}
+                    onDownloadCategory={explorer.downloadCategory}
+                    onDownloadFolder={explorer.downloadFolder}
                   />
                 </motion.div>
               </AnimatePresence>

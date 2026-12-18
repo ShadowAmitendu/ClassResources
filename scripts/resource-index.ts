@@ -3,10 +3,13 @@ import path from "path";
 
 export interface ManifestConfig {
   base: string;
+  siteUrl: string;
   githubRepoUrl: string;
   staticDirs: string[];
   staticFiles: string[];
   routeAliases: string[];
+  bannedExtensions: string[];
+  bannedFiles: string[];
   programs: { id: string; label: string; fullName: string }[];
   semesters: { id: string; label: string; short: string }[];
   categories: { id: string; title: string }[];
@@ -24,7 +27,19 @@ function toPosix(p: string): string {
   return p.split(path.sep).join("/");
 }
 
-export function scanDirectory(folder: string, root: string): IndexedNode[] {
+function isBanned(name: string, manifest: ManifestConfig): boolean {
+  const lower = name.toLowerCase();
+  if (lower.startsWith(".")) return true;
+  if (manifest.bannedFiles.some((b) => b.toLowerCase() === lower)) return true;
+  const ext = path.extname(lower);
+  return ext ? manifest.bannedExtensions.some((e) => e.toLowerCase() === ext) : false;
+}
+
+export function scanDirectory(
+  folder: string,
+  root: string,
+  manifest?: ManifestConfig
+): IndexedNode[] {
   if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) {
     return [];
   }
@@ -39,7 +54,9 @@ export function scanDirectory(folder: string, root: string): IndexedNode[] {
 
   const result: IndexedNode[] = [];
   for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue;
+    if (manifest ? isBanned(entry.name, manifest) : entry.name.startsWith(".")) {
+      continue;
+    }
     const fullPath = path.join(folder, entry.name);
     const relative = toPosix(path.relative(root, fullPath));
 
@@ -48,7 +65,7 @@ export function scanDirectory(folder: string, root: string): IndexedNode[] {
         type: "dir",
         name: entry.name,
         path: relative,
-        children: scanDirectory(fullPath, root),
+        children: scanDirectory(fullPath, root, manifest),
       });
     } else if (entry.isFile()) {
       result.push({
@@ -77,13 +94,24 @@ export function generateResourceIndices(
   for (const program of manifest.programs) {
     const semestersDir = path.join(root, program.id, "semesters");
     const dataDir = path.join(root, program.id, "data");
+    dataDir && fs.mkdirSync(dataDir, { recursive: true });
+
     if (!fs.existsSync(semestersDir) || !fs.statSync(semestersDir).isDirectory()) {
+      for (const sem of manifest.semesters) {
+        const emptyData: Record<string, unknown> = {
+          metadata: { lastUpdated: formattedDate },
+        };
+        for (const cat of manifest.categories) {
+          emptyData[cat.id] = [];
+        }
+        const outFile = path.join(dataDir, `${sem.id}.json`);
+        fs.writeFileSync(outFile, JSON.stringify(emptyData, null, 2), "utf-8");
+        generated.push(toPosix(path.relative(root, outFile)));
+      }
       continue;
     }
 
-    fs.mkdirSync(dataDir, { recursive: true });
     const activeNames = new Set<string>();
-
     for (const entry of fs.readdirSync(semestersDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       activeNames.add(entry.name);
@@ -94,7 +122,8 @@ export function generateResourceIndices(
       for (const cat of manifest.categories) {
         semData[cat.id] = scanDirectory(
           path.join(semestersDir, entry.name, cat.id),
-          root
+          root,
+          manifest
         );
       }
 
@@ -114,6 +143,40 @@ export function generateResourceIndices(
   }
 
   return generated;
+}
+
+export function emitSeoFiles(
+  distDir: string,
+  manifest: ManifestConfig,
+  now: Date = new Date()
+): void {
+  fs.mkdirSync(distDir, { recursive: true });
+  const lastmod = now.toISOString().slice(0, 10);
+  const siteUrl = manifest.siteUrl.replace(/\/+$/, "");
+
+  const pageRoutes = [
+    { path: "/", changefreq: "weekly", priority: "1.0" },
+    ...manifest.routeAliases
+      .filter((r) => r !== "404.html")
+      .map((r) => ({
+        path: `/${r}`,
+        changefreq: r === "changelog.html" ? "weekly" : "monthly",
+        priority: r === "terms.html" ? "0.7" : "0.8",
+      })),
+  ];
+
+  const urlsXml = pageRoutes
+    .map(
+      (r) =>
+        `\t<url>\n\t\t<loc>${siteUrl}${r.path}</loc>\n\t\t<lastmod>${lastmod}</lastmod>\n\t\t<changefreq>${r.changefreq}</changefreq>\n\t\t<priority>${r.priority}</priority>\n\t</url>`
+    )
+    .join("\n");
+
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`;
+  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
+
+  fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemap, "utf-8");
+  fs.writeFileSync(path.join(distDir, "robots.txt"), robots, "utf-8");
 }
 
 export function copyRecursive(src: string, dest: string): void {

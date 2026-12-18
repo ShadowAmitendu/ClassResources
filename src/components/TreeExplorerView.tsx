@@ -1,4 +1,4 @@
-import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckSquare,
   Copy,
@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -21,44 +22,32 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import {
-  FileTree,
-  FileTreeFile,
-  FileTreeFolder,
-} from "@/components/ui/file-tree";
-import {
-  downloadResourcesZip,
-  getFileMeta,
-  resolveAssetUrl,
-} from "@/lib/resources";
+import { getFileMeta, resolveAssetUrl } from "@/lib/resources";
 import type { ProjectedCategory, ProjectedNode } from "@/lib/tree-explorer";
-import type { CategoryId, ResourceFile, SemesterId } from "@/types/resources";
+import type { CategoryId, ResourceFile } from "@/types/resources";
 import { cn } from "@/lib/utils";
 
 interface TreeExplorerViewProps {
-  semester: SemesterId;
   categories: ProjectedCategory[];
+  downloadingKey: string | null;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
+  onDownloadCategory: (categoryId: CategoryId, files: ResourceFile[]) => void;
+  onDownloadFolder: (folderName: string, filePaths: string[]) => void;
 }
 
 interface TreeNodeProps {
-  semester: SemesterId;
   node: ProjectedNode;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
-}
-
-function collectNodeFiles(node: ProjectedNode): ResourceFile[] {
-  if (node.type === "file") return [node.file];
-  return node.children.flatMap(collectNodeFiles);
+  onDownloadFolder: (folderName: string, filePaths: string[]) => void;
 }
 
 function TreeNode({
-  semester,
   node,
   onToggleFolder,
   onToggleFiles,
+  onDownloadFolder,
 }: TreeNodeProps) {
   if (node.type === "file") {
     const meta = getFileMeta(node.file.name);
@@ -88,13 +77,8 @@ function TreeNode({
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <div className="rounded-md border border-border/50 odd:bg-background even:bg-muted/35 transition-colors hover:border-border">
-            <FileTreeFile
-              name={node.file.name}
-              href={fileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={node.file.name}
-              checkbox={
+            <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground">
+              <span className="inline-flex size-4 shrink-0 items-center justify-center">
                 <Checkbox
                   checked={node.selected}
                   onCheckedChange={(checked) =>
@@ -102,15 +86,21 @@ function TreeNode({
                   }
                   aria-label={`Select ${node.file.name}`}
                 />
-              }
-              icon={
+              </span>
+              <a
+                role="treeitem"
+                href={fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={node.file.name}
+                className="flex flex-1 min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+              >
                 <FileIcon
                   className={cn("size-4 shrink-0", meta.colorClass)}
                   fill="currentColor"
                   fillOpacity={0.22}
                 />
-              }
-              rightSlot={
+                <span className="truncate flex-1">{node.file.name}</span>
                 <span className="flex items-center gap-2 shrink-0">
                   <Badge
                     variant="outline"
@@ -120,8 +110,8 @@ function TreeNode({
                   </Badge>
                   <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
                 </span>
-              }
-            />
+              </a>
+            </div>
           </div>
         </ContextMenuTrigger>
         <ContextMenuContent>
@@ -155,57 +145,88 @@ function TreeNode({
     );
   }
 
-  const handleDownloadFolder = async () => {
-    const files = collectNodeFiles(node);
-    if (!files.length) return toast.info("Folder is empty");
-    const slug = node.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-    toast.promise(
-      downloadResourcesZip(`${slug}_${semester}_sem.zip`, files),
-      {
-        loading: `Zipping ${node.name}…`,
-        success: "Folder archive ready",
-        error: "Error zipping folder",
-      }
-    );
-  };
-
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div className="rounded-md border border-border/50 odd:bg-background even:bg-muted/35 transition-colors hover:border-border">
-          <FileTreeFolder
-            name={node.name}
+          <Collapsible
             open={node.open}
-            onToggle={() => onToggleFolder(node.path)}
-            checkbox={
-              node.fileCount > 0 ? (
-                <Checkbox
-                  checked={node.checkState}
-                  onCheckedChange={(checked) =>
-                    onToggleFiles(node.nestedFilePaths, checked === true)
-                  }
-                  aria-label={`Select all files in ${node.name}`}
-                />
-              ) : (
-                <span className="size-4 shrink-0" aria-hidden="true" />
-              )
-            }
-            badge={
-              <span className="text-xs text-muted-foreground font-normal tabular-nums">
-                {node.fileCount}
-              </span>
-            }
+            onOpenChange={() => onToggleFolder(node.path)}
+            className="flex flex-col"
           >
-            {node.children.map((child) => (
-              <TreeNode
-                key={child.type === "file" ? child.file.path : child.path}
-                semester={semester}
-                node={child}
-                onToggleFolder={onToggleFolder}
-                onToggleFiles={onToggleFiles}
-              />
-            ))}
-          </FileTreeFolder>
+            <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60">
+              <span className="inline-flex size-4 shrink-0 items-center justify-center">
+                {node.fileCount > 0 ? (
+                  <Checkbox
+                    checked={node.checkState}
+                    onCheckedChange={(checked) =>
+                      onToggleFiles(node.nestedFilePaths, checked === true)
+                    }
+                    aria-label={`Select all files in ${node.name}`}
+                  />
+                ) : (
+                  <span className="size-4 shrink-0" aria-hidden="true" />
+                )}
+              </span>
+              <CollapsibleTrigger asChild>
+                <button
+                  type="button"
+                  role="treeitem"
+                  aria-expanded={node.open}
+                  className="flex flex-1 min-w-0 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
+                >
+                  <motion.span
+                    key={node.open ? "open" : "closed"}
+                    initial={{ scale: 0.85, rotate: node.open ? -6 : 6 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 450, damping: 24 }}
+                    className="inline-flex shrink-0"
+                  >
+                    {node.open ? (
+                      <FolderOpen
+                        className="size-4 text-foreground"
+                        fill="currentColor"
+                        fillOpacity={0.22}
+                      />
+                    ) : (
+                      <Folder
+                        className="size-4 text-muted-foreground group-hover:text-foreground transition-colors"
+                        fill="currentColor"
+                        fillOpacity={0.22}
+                      />
+                    )}
+                  </motion.span>
+                  <span className="truncate flex-1">{node.name}</span>
+                  <span className="text-xs text-muted-foreground font-normal tabular-nums">
+                    {node.fileCount}
+                  </span>
+                </button>
+              </CollapsibleTrigger>
+            </div>
+            <AnimatePresence initial={false}>
+              {node.open && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="ml-4 mt-0.5 mb-1.5 mr-1.5 flex flex-col gap-1 border-l border-border/80 pl-3">
+                    {node.children.map((child) => (
+                      <TreeNode
+                        key={child.type === "file" ? child.file.path : child.path}
+                        node={child}
+                        onToggleFolder={onToggleFolder}
+                        onToggleFiles={onToggleFiles}
+                        onDownloadFolder={onDownloadFolder}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </Collapsible>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>
@@ -219,7 +240,11 @@ function TreeNode({
         </ContextMenuItem>
         {node.fileCount > 0 && (
           <>
-            <ContextMenuItem onSelect={handleDownloadFolder}>
+            <ContextMenuItem
+              onSelect={() =>
+                onDownloadFolder(node.name, node.nestedFilePaths)
+              }
+            >
               <Download className="size-4 text-muted-foreground" />
               <span>Download folder (.zip)</span>
             </ContextMenuItem>
@@ -235,7 +260,9 @@ function TreeNode({
                 <CheckSquare className="size-4 text-muted-foreground" />
               )}
               <span>
-                {node.checkState === true ? "Deselect all files" : "Select all files"}
+                {node.checkState === true
+                  ? "Deselect all files"
+                  : "Select all files"}
               </span>
             </ContextMenuItem>
           </>
@@ -246,45 +273,19 @@ function TreeNode({
 }
 
 export function TreeExplorerView({
-  semester,
   categories,
+  downloadingKey,
   onToggleFolder,
   onToggleFiles,
+  onDownloadCategory,
+  onDownloadFolder,
 }: TreeExplorerViewProps) {
-  const [downloadingId, setDownloadingId] = React.useState<CategoryId | null>(
-    null
-  );
-
-  const handleDownloadAll = async (
-    categoryId: CategoryId,
-    files: ResourceFile[]
-  ) => {
-    if (downloadingId) return;
-    setDownloadingId(categoryId);
-    try {
-      const ok = await downloadResourcesZip(
-        `${categoryId}_${semester}_sem.zip`,
-        files
-      );
-      if (ok) {
-        toast.success("Download ready");
-      } else {
-        toast.info("Nothing to download");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Error zipping files");
-    } finally {
-      setDownloadingId(null);
-    }
-  };
-
   return (
     <div className="space-y-4">
       {categories.map((cat) => {
         const totalCount = cat.allFiles.length;
         const CatIcon = cat.icon;
-        const isZipping = downloadingId === cat.id;
+        const isZipping = downloadingKey === `cat:${cat.id}`;
 
         return (
           <div key={cat.id} className="rounded-lg border bg-card overflow-hidden">
@@ -319,8 +320,8 @@ export function TreeExplorerView({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={isZipping}
-                  onClick={() => handleDownloadAll(cat.id, cat.allFiles)}
+                  disabled={Boolean(downloadingKey)}
+                  onClick={() => onDownloadCategory(cat.id, cat.allFiles)}
                   className="h-7 px-2.5 text-xs shrink-0"
                 >
                   {isZipping ? (
@@ -342,17 +343,20 @@ export function TreeExplorerView({
 
             {cat.visibleNodes.length > 0 && (
               <div className="p-2">
-                <FileTree>
+                <div
+                  role="tree"
+                  className="flex flex-col gap-0.5 text-sm select-none"
+                >
                   {cat.visibleNodes.map((node) => (
                     <TreeNode
                       key={node.type === "file" ? node.file.path : node.path}
-                      semester={semester}
                       node={node}
                       onToggleFolder={onToggleFolder}
                       onToggleFiles={onToggleFiles}
+                      onDownloadFolder={onDownloadFolder}
                     />
                   ))}
-                </FileTree>
+                </div>
               </div>
             )}
           </div>
