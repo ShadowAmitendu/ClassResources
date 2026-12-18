@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccessibilityMenu } from "@/components/AccessibilityMenu";
+import { ShortcutsMenu } from "@/components/ShortcutsMenu";
 import { GITHUB_REPO_URL } from "@/lib/resources";
 import { cn } from "@/lib/utils";
 
@@ -131,6 +132,7 @@ export function Layout({
             </Tooltip>
 
             <Separator orientation="vertical" className="h-4 mx-1" />
+            <ShortcutsMenu />
             <AccessibilityMenu />
             <ThemeToggle />
           </div>

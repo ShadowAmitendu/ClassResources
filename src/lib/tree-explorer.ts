@@ -52,21 +52,46 @@ function deriveCheckState(
   return "indeterminate";
 }
 
+function normalizeForSearch(text: string): string {
+  return text.toLowerCase().replace(/[_.\-/]+/g, " ");
+}
+
+export function tokenizeSearchQuery(searchQuery: string): string[] {
+  return normalizeForSearch(searchQuery)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function matchesTokens(tokens: string[], ...candidates: string[]): boolean {
+  if (tokens.length === 0) return true;
+  const rawJoined = candidates.join(" ").toLowerCase();
+  const normJoined = normalizeForSearch(rawJoined);
+  return tokens.every(
+    (token) => normJoined.includes(token) || rawJoined.includes(token)
+  );
+}
+
 function projectNodes(
   nodes: ResourceNode[],
-  query: string,
+  tokens: string[],
+  categoryTitle: string,
   expandedPaths: Set<string>,
-  selectedPaths: Set<string>
+  selectedPaths: Set<string>,
+  parentMatched = false
 ): {
   visible: ProjectedNode[];
   allFiles: ResourceFile[];
   selectedCount: number;
   hasMatch: boolean;
+  matchCount: number;
 } {
   const visible: ProjectedNode[] = [];
   const allFiles: ResourceFile[] = [];
   let selectedCount = 0;
   let hasMatch = false;
+  let matchCount = 0;
+  const hasQuery = tokens.length > 0;
 
   for (const node of nodes) {
     if (node.type === "file") {
@@ -74,9 +99,13 @@ function projectNodes(
       const isSelected = selectedPaths.has(node.path);
       if (isSelected) selectedCount++;
 
-      const matches = !query || node.name.toLowerCase().includes(query);
+      const matches =
+        !hasQuery ||
+        parentMatched ||
+        matchesTokens(tokens, node.name, node.path, categoryTitle);
       if (matches) {
         hasMatch = true;
+        if (hasQuery) matchCount++;
         visible.push({
           type: "file",
           file: node,
@@ -84,22 +113,29 @@ function projectNodes(
         });
       }
     } else if (node.type === "dir") {
+      const folderKey = node.path || node.name;
+      const nameMatches =
+        !hasQuery ||
+        parentMatched ||
+        matchesTokens(tokens, node.name, folderKey, categoryTitle);
+
       const childProj = projectNodes(
         node.children,
-        query,
+        tokens,
+        categoryTitle,
         expandedPaths,
-        selectedPaths
+        selectedPaths,
+        nameMatches && hasQuery
       );
       allFiles.push(...childProj.allFiles);
       selectedCount += childProj.selectedCount;
+      matchCount += childProj.matchCount;
 
-      const nameMatches = !query || node.name.toLowerCase().includes(query);
-      const dirMatches = !query || nameMatches || childProj.hasMatch;
+      const dirMatches = !hasQuery || nameMatches || childProj.hasMatch;
 
       if (dirMatches) {
         hasMatch = true;
-        const folderKey = node.path || node.name;
-        const open = query
+        const open = hasQuery
           ? childProj.hasMatch || expandedPaths.has(folderKey)
           : expandedPaths.has(folderKey);
 
@@ -120,7 +156,7 @@ function projectNodes(
     }
   }
 
-  return { visible, allFiles, selectedCount, hasMatch };
+  return { visible, allFiles, selectedCount, hasMatch, matchCount };
 }
 
 function collectAllFolderPaths(data: SemesterData | null): string[] {
@@ -148,19 +184,29 @@ export function projectSemesterTree(
 ): {
   categories: ProjectedCategory[];
   allFiles: ResourceFile[];
+  matchCount: number;
 } {
-  if (!data) return { categories: [], allFiles: [] };
+  if (!data) return { categories: [], allFiles: [], matchCount: 0 };
 
-  const query = searchQuery.trim().toLowerCase();
+  const tokens = tokenizeSearchQuery(searchQuery);
+  const hasQuery = tokens.length > 0;
   const categories: ProjectedCategory[] = [];
   const allFiles: ResourceFile[] = [];
+  let matchCount = 0;
 
   for (const cat of CATEGORIES) {
     const rawItems = data[cat.id] || [];
-    const proj = projectNodes(rawItems, query, expandedPaths, selectedPaths);
+    const proj = projectNodes(
+      rawItems,
+      tokens,
+      cat.title,
+      expandedPaths,
+      selectedPaths
+    );
     allFiles.push(...proj.allFiles);
+    matchCount += proj.matchCount;
 
-    if (query && proj.visible.length === 0) {
+    if (hasQuery && proj.visible.length === 0) {
       continue;
     }
 
@@ -175,7 +221,7 @@ export function projectSemesterTree(
     });
   }
 
-  return { categories, allFiles };
+  return { categories, allFiles, matchCount };
 }
 
 export function useResourceExplorer(
@@ -336,6 +382,7 @@ export function useResourceExplorer(
     lastUpdated: data?.metadata?.lastUpdated,
     categories: projection.categories,
     totalFiles: projection.allFiles.length,
+    matchCount: projection.matchCount,
     allExpanded,
     selectedPaths,
     downloadingKey,

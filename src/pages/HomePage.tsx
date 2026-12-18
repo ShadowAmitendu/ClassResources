@@ -39,8 +39,85 @@ export function HomePage() {
   const [program, setProgram] = React.useState<ProgramId>("bca");
   const [semester, setSemester] = React.useState<SemesterId>("7th");
   const [searchQuery, setSearchQuery] = React.useState<string>("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   const explorer = useResourceExplorer(program, semester, searchQuery);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (document.activeElement === searchInputRef.current) {
+          if (searchQuery) {
+            setSearchQuery("");
+          } else {
+            searchInputRef.current?.blur();
+          }
+          return;
+        }
+        if (searchQuery) {
+          setSearchQuery("");
+          return;
+        }
+        if (explorer.selectedPaths.size > 0) {
+          explorer.clearSelection();
+        }
+        return;
+      }
+
+      if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      const lower = e.key.toLowerCase();
+      if (lower === "e") {
+        e.preventDefault();
+        explorer.toggleExpandAll();
+        return;
+      }
+
+      if (lower === "p") {
+        e.preventDefault();
+        setProgram((prev) => (prev === "bca" ? "bba" : "bca"));
+        setSearchQuery("");
+        return;
+      }
+
+      if (lower === "d" && explorer.selectedPaths.size > 0 && !explorer.downloadingKey) {
+        e.preventDefault();
+        explorer.downloadSelection();
+        return;
+      }
+
+      const semIndex = Number(e.key) - 1;
+      if (semIndex >= 0 && semIndex < SEMESTERS.length) {
+        e.preventDefault();
+        setSemester(SEMESTERS[semIndex].id);
+        setSearchQuery("");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchQuery, explorer]);
 
   const handleProgramChange = (val: string) => {
     setProgram(val as ProgramId);
@@ -159,27 +236,40 @@ export function HomePage() {
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
+              ref={searchInputRef}
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter files..."
+              placeholder="Filter by file, folder, or topic (e.g. ml mod 1)..."
               aria-label="Search resources"
-              className="h-9 pl-8 pr-8"
+              className="h-9 pl-8 pr-28"
             />
-            {searchQuery && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Clear search</TooltipContent>
-              </Tooltip>
+            {searchQuery ? (
+              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-normal">
+                  {explorer.matchCount} {explorer.matchCount === 1 ? "match" : "matches"}
+                </Badge>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Clear search (Esc)</TooltipContent>
+                </Tooltip>
+              </div>
+            ) : (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+              >
+                /
+              </kbd>
             )}
           </div>
 
@@ -204,8 +294,8 @@ export function HomePage() {
             </TooltipTrigger>
             <TooltipContent>
               {explorer.allExpanded
-                ? "Collapse all folders"
-                : "Expand all folders"}
+                ? "Collapse all folders (E)"
+                : "Expand all folders (E)"}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -295,6 +385,7 @@ export function HomePage() {
                 >
                   <TreeExplorerView
                     categories={explorer.categories}
+                    searchQuery={searchQuery}
                     downloadingKey={explorer.downloadingKey}
                     onToggleFolder={explorer.toggleFolder}
                     onToggleFiles={explorer.toggleFiles}

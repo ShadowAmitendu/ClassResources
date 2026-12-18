@@ -28,12 +28,17 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { getFileMeta, resolveAssetUrl } from "@/lib/resources";
-import type { ProjectedCategory, ProjectedNode } from "@/lib/tree-explorer";
+import {
+  tokenizeSearchQuery,
+  type ProjectedCategory,
+  type ProjectedNode,
+} from "@/lib/tree-explorer";
 import type { CategoryId, ResourceFile } from "@/types/resources";
 import { cn } from "@/lib/utils";
 
 interface TreeExplorerViewProps {
   categories: ProjectedCategory[];
+  searchQuery?: string;
   downloadingKey: string | null;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
@@ -43,13 +48,42 @@ interface TreeExplorerViewProps {
 
 interface TreeNodeProps {
   node: ProjectedNode;
+  searchTokens: string[];
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
   onDownloadFolder: (folderName: string, filePaths: string[]) => void;
 }
 
+function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
+  if (tokens.length === 0) return <>{text}</>;
+  const escaped = tokens
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .filter(Boolean);
+  if (escaped.length === 0) return <>{text}</>;
+
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <mark
+            key={i}
+            className="rounded-xs bg-primary/25 px-0.5 text-foreground"
+          >
+            {part}
+          </mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
+
 function TreeNode({
   node,
+  searchTokens,
   onToggleFolder,
   onToggleFiles,
   onDownloadFolder,
@@ -112,7 +146,9 @@ function TreeNode({
                   fill="currentColor"
                   fillOpacity={0.22}
                 />
-                <span className="truncate flex-1">{node.file.name}</span>
+                <span className="truncate flex-1">
+                  <HighlightText text={node.file.name} tokens={searchTokens} />
+                </span>
                 <span className="flex items-center gap-2 shrink-0">
                   <Badge
                     variant="outline"
@@ -226,7 +262,9 @@ function TreeNode({
                       />
                     )}
                   </motion.span>
-                  <span className="truncate flex-1">{node.name}</span>
+                  <span className="truncate flex-1">
+                    <HighlightText text={node.name} tokens={searchTokens} />
+                  </span>
                   <span className="text-xs text-muted-foreground font-normal tabular-nums">
                     {node.fileCount}
                   </span>
@@ -247,6 +285,7 @@ function TreeNode({
                       <TreeNode
                         key={child.type === "file" ? child.file.path : child.path}
                         node={child}
+                        searchTokens={searchTokens}
                         onToggleFolder={onToggleFolder}
                         onToggleFiles={onToggleFiles}
                         onDownloadFolder={onDownloadFolder}
@@ -304,12 +343,14 @@ function TreeNode({
 
 export function TreeExplorerView({
   categories,
+  searchQuery = "",
   downloadingKey,
   onToggleFolder,
   onToggleFiles,
   onDownloadCategory,
   onDownloadFolder,
 }: TreeExplorerViewProps) {
+  const searchTokens = tokenizeSearchQuery(searchQuery);
   return (
     <div className="space-y-4">
       {categories.map((cat) => {
@@ -398,6 +439,7 @@ export function TreeExplorerView({
                     <TreeNode
                       key={node.type === "file" ? node.file.path : node.path}
                       node={node}
+                      searchTokens={searchTokens}
                       onToggleFolder={onToggleFolder}
                       onToggleFiles={onToggleFiles}
                       onDownloadFolder={onDownloadFolder}
