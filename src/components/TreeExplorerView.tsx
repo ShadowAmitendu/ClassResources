@@ -87,7 +87,7 @@ function TreeNode({
     return (
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <div>
+          <div className="rounded-md border border-border/50 odd:bg-background even:bg-muted/35 transition-colors hover:border-border">
             <FileTreeFile
               name={node.file.name}
               href={fileUrl}
@@ -172,7 +172,7 @@ function TreeNode({
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <div>
+        <div className="rounded-md border border-border/50 odd:bg-background even:bg-muted/35 transition-colors hover:border-border">
           <FileTreeFolder
             name={node.name}
             open={node.open}
