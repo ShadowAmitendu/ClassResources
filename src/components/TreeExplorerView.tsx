@@ -117,7 +117,7 @@ function TreeNode({
             >
               {meta.ext}
             </Badge>
-            <Download className="size-3.5 text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
+            <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
           </span>
         }
       />
