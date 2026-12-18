@@ -42,9 +42,9 @@ export function TermsPage() {
           </p>
         </div>
 
-        <div className="grid gap-4">
+        <div className="flex flex-col gap-4">
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 1. Purpose & Educational Intent
               </CardTitle>
@@ -64,7 +64,7 @@ export function TermsPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 2. What You Can Do (Permitted Use)
               </CardTitle>
@@ -86,7 +86,7 @@ export function TermsPage() {
           </Card>
 
           <Card className="border-primary/40">
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 3. Mandatory Attribution (&ldquo;Must Tag Me&rdquo;)
               </CardTitle>
@@ -111,7 +111,7 @@ export function TermsPage() {
                     href="https://amitendu.me"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     https://amitendu.me
                   </a>
@@ -122,7 +122,7 @@ export function TermsPage() {
                     href="https://github.com/ShadowAmitendu"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     @ShadowAmitendu
                   </a>
@@ -133,7 +133,7 @@ export function TermsPage() {
                     href="https://github.com/ShadowAmitendu/ClassResources"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     https://github.com/ShadowAmitendu/ClassResources
                   </a>
@@ -146,7 +146,7 @@ export function TermsPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 4. Restrictions & Commercial Prohibition
               </CardTitle>
@@ -168,7 +168,7 @@ export function TermsPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 5. No Guarantees & Content Availability
               </CardTitle>

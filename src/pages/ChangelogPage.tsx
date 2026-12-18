@@ -42,9 +42,9 @@ export function ChangelogPage() {
           </p>
         </div>
 
-        <div className="grid gap-4">
+        <div className="flex flex-col gap-4">
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 React + shadcn/ui Frontend Architecture
               </CardTitle>
@@ -68,7 +68,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 Material Design 3 Theme & Explorer Upgrades
               </CardTitle>
@@ -92,7 +92,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 UI Modernization & Semester Reorganization
               </CardTitle>
@@ -123,7 +123,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 7th Semester Major Notes Expansion
               </CardTitle>
@@ -150,7 +150,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 Research Methodology & CyberSecurity Notes
               </CardTitle>
@@ -171,7 +171,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 7th Semester Launch & Syllabus
               </CardTitle>
@@ -195,7 +195,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 6th Semester Exam Prep Notes & Dark Mode
               </CardTitle>
@@ -222,7 +222,7 @@ export function ChangelogPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">
                 Project Genesis, CA1/CA2 Assignments & Syllabus
               </CardTitle>

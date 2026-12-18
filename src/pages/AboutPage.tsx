@@ -101,10 +101,10 @@ export function AboutPage() {
           </p>
         </div>
 
-        <div className="grid gap-4">
+        <div className="flex flex-col gap-4">
           {SECTIONS.map((sec) => (
             <Card key={sec.title}>
-              <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+              <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
                 <CardTitle className="text-base">{sec.title}</CardTitle>
                 <Badge variant="secondary">{sec.badge}</Badge>
               </CardHeader>
@@ -124,7 +124,7 @@ export function AboutPage() {
           ))}
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">About the Author</CardTitle>
               <Badge variant="secondary">Creator</Badge>
             </CardHeader>
@@ -144,7 +144,7 @@ export function AboutPage() {
                     href="https://amitendu.me"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     https://amitendu.me
                   </a>
@@ -155,7 +155,7 @@ export function AboutPage() {
                     href="https://github.com/ShadowAmitendu"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     @ShadowAmitendu
                   </a>
@@ -166,7 +166,7 @@ export function AboutPage() {
                     href="https://github.com/ShadowAmitendu/ClassResources"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline underline-offset-4"
+                    className="text-primary hover:underline underline-offset-4 break-all"
                   >
                     https://github.com/ShadowAmitendu/ClassResources
                   </a>
@@ -176,7 +176,7 @@ export function AboutPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
               <CardTitle className="text-base">Get Involved & Contribute</CardTitle>
               <Badge variant="secondary">Community</Badge>
             </CardHeader>
