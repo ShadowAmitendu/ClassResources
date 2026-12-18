@@ -10,7 +10,7 @@ import { TermsPage } from "@/pages/TermsPage";
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <TooltipProvider delayDuration={250}>
+      <TooltipProvider delayDuration={500} skipDelayDuration={200}>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route path="/" element={<HomePage />} />
