@@ -1,48 +1,37 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Class Resources — BCA Academic Hub</title>
-    <meta
-      name="description"
-      content="BCA course materials, syllabus, lecture notes, assignments and question papers."
-    />
-    <meta
-      name="theme-color"
-      content="#4355b9"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#111318"
-      media="(prefers-color-scheme: dark)"
-    />
 
-    <link rel="apple-touch-icon" sizes="180x180" href="/ClassResources/favicon_io/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/ClassResources/favicon_io/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/ClassResources/favicon_io/favicon-16x16.png" />
-    <link rel="manifest" href="/ClassResources/favicon_io/site.webmanifest" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Resources — BCA Academic Hub</title>
+  <meta name="description" content="BCA course materials, syllabus, lecture notes, assignments and question papers." />
+  <meta name="theme-color" content="#4355b9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+  <link rel="apple-touch-icon" sizes="180x180" href="/ClassResources/favicon_io/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/ClassResources/favicon_io/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/ClassResources/favicon_io/favicon-16x16.png" />
+  <link rel="manifest" href="/ClassResources/favicon_io/site.webmanifest" />
 
-    <script>
-      (function () {
-        const saved = localStorage.getItem("theme");
-        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme = saved === "light" || saved === "dark" ? saved : dark ? "dark" : "light";
-        document.documentElement.classList.toggle("dark", theme === "dark");
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = saved === "light" || saved === "dark" ? saved : dark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

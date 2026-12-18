@@ -11,10 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   CATEGORIES,
   downloadCategoryZip,
@@ -83,26 +81,25 @@ export function FolderExplorerView({
     }
 
     return (
-      <Card className="p-4 sm:p-6">
-        <div className="flex items-center justify-between gap-2 pb-3 text-sm font-semibold">
-          <div className="flex items-center gap-2">
-            <Search className="size-4 text-primary" />
-            <span>Search Results</span>
+      <div className="rounded-lg border bg-card">
+        <div className="flex items-center justify-between px-4 py-3 border-b">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Search className="size-4 text-muted-foreground" />
+            <span>Search results</span>
           </div>
-          <Badge variant="secondary">{matches.length} found</Badge>
+          <Badge variant="secondary">{matches.length}</Badge>
         </div>
-        <Separator className="mb-4" />
 
         {matches.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
-            <SearchX className="size-12 mb-3 opacity-40" />
-            <h3 className="text-base font-semibold text-foreground">No matches found</h3>
-            <p className="text-sm mt-1">
-              No resources found matching &ldquo;{searchQuery.trim()}&rdquo;
+          <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground px-4">
+            <SearchX className="size-10 mb-3 opacity-40" />
+            <p className="text-sm font-medium text-foreground">No matches found</p>
+            <p className="text-xs mt-1">
+              No resources match &ldquo;{searchQuery.trim()}&rdquo;
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {matches.map(({ file, pathName }) => {
               const meta = getFileMeta(file.name);
               const FileIcon = meta.Icon;
@@ -113,35 +110,28 @@ export function FolderExplorerView({
                   target="_blank"
                   rel="noopener noreferrer"
                   title={file.name}
-                  className="group flex flex-col justify-between rounded-xl border bg-card p-3.5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
+                  className="group flex items-start gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <FileIcon className={`size-8 ${meta.colorClass}`} />
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] px-1.5 py-0 ${meta.badgeClass}`}
-                      >
-                        {meta.ext}
-                      </Badge>
-                    </div>
-                    <p className="text-xs font-medium leading-snug line-clamp-2 break-words text-foreground">
+                  <div className="mt-0.5 rounded-md border bg-muted/40 p-2 shrink-0">
+                    <FileIcon className={`size-4 ${meta.colorClass}`} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-snug line-clamp-1 break-all">
                       {file.name}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-1 truncate">
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">
                       {pathName}
                     </p>
                   </div>
-                  <div className="mt-3 pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>Open file</span>
-                    <Download className="size-3.5 group-hover:text-primary transition-colors" />
-                  </div>
+                  <Badge variant="outline" className="text-[10px] shrink-0">
+                    {meta.ext}
+                  </Badge>
                 </a>
               );
             })}
           </div>
         )}
-      </Card>
+      </div>
     );
   }
 
@@ -173,56 +163,51 @@ export function FolderExplorerView({
   };
 
   return (
-    <Card className="p-4 sm:p-6 space-y-6">
+    <div className="rounded-lg border bg-card">
       {!isRoot && totalInCurrentFolder > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b bg-muted/20">
           <div>
-            <h2 className="text-base font-semibold">{currentLevel.name}</h2>
+            <h2 className="text-sm font-semibold">{currentLevel.name}</h2>
             <p className="text-xs text-muted-foreground">
-              {folders.length > 0 && `${folders.length} folder${folders.length === 1 ? "" : "s"} • `}
-              {totalInCurrentFolder} file{totalInCurrentFolder === 1 ? "" : "s"} total
+              {folders.length > 0 && `${folders.length} folder${folders.length === 1 ? "" : "s"} · `}
+              {totalInCurrentFolder} file{totalInCurrentFolder === 1 ? "" : "s"}
             </p>
           </div>
           <Button
             size="sm"
-            variant="secondary"
+            variant="outline"
             disabled={zipping}
             onClick={handleDownloadFolder}
-            className="rounded-full"
           >
             {zipping ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Download className="size-4" />
+              <Download className="size-3.5" />
             )}
-            <span>{zipping ? "Zipping…" : "Download folder"}</span>
+            <span>{zipping ? "Zipping…" : "Download folder (.zip)"}</span>
           </Button>
         </div>
       )}
 
       {folders.length === 0 && files.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
-          <FolderOpen className="size-12 mb-3 opacity-40" />
-          <h3 className="text-base font-semibold text-foreground">Folder is empty</h3>
-          <p className="text-sm mt-1">
+        <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground px-4">
+          <FolderOpen className="size-10 mb-3 opacity-40" />
+          <p className="text-sm font-medium text-foreground">Folder is empty</p>
+          <p className="text-xs mt-1">
             No materials or documents found in this directory.
           </p>
         </div>
       ) : (
-        <>
+        <div className="p-4 space-y-6">
           {folders.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Folder className="size-4" />
-                  <span className="text-foreground">Folders</span>
-                </div>
-                <Badge variant="secondary" className="rounded-full">
-                  {folders.length}
-                </Badge>
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Folder className="size-3.5" />
+                  <span>Folders ({folders.length})</span>
+                </h3>
               </div>
-              <Separator />
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {folders.map((folder) => {
                   const fileCount = flattenFiles(folder.children || []).length;
                   const FolderGlyph = folder.categoryIcon || Folder;
@@ -231,20 +216,20 @@ export function FolderExplorerView({
                       key={folder.path || folder.name}
                       type="button"
                       onClick={() => onOpenFolder(folder)}
-                      className="group flex items-center gap-3.5 rounded-xl border bg-card p-3.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:bg-accent/40 hover:shadow-md cursor-pointer"
+                      className="group flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50 cursor-pointer"
                     >
-                      <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                        <FolderGlyph className="size-5" />
+                      <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0">
+                        <FolderGlyph className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate text-foreground">
+                        <p className="text-sm font-medium truncate">
                           {folder.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {fileCount} file{fileCount === 1 ? "" : "s"}
                         </p>
                       </div>
-                      <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                     </button>
                   );
                 })}
@@ -253,18 +238,12 @@ export function FolderExplorerView({
           )}
 
           {files.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <File className="size-4" />
-                  <span className="text-foreground">Files</span>
-                </div>
-                <Badge variant="secondary" className="rounded-full">
-                  {files.length}
-                </Badge>
-              </div>
-              <Separator />
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
+            <section className="space-y-2.5">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <File className="size-3.5" />
+                <span>Files ({files.length})</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {files.map((file) => {
                   const meta = getFileMeta(file.name);
                   const FileIcon = meta.Icon;
@@ -275,34 +254,28 @@ export function FolderExplorerView({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={file.name}
-                      className="group flex flex-col justify-between rounded-xl border bg-card p-3.5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
+                      className="group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50"
                     >
-                      <div>
-                        <div className="flex items-center justify-between mb-2.5">
-                          <FileIcon className={`size-8 ${meta.colorClass}`} />
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] px-1.5 py-0 ${meta.badgeClass}`}
-                          >
-                            {meta.ext}
-                          </Badge>
-                        </div>
-                        <p className="text-xs font-medium leading-snug line-clamp-2 break-words text-foreground">
+                      <div className="rounded-md border bg-muted/40 p-2 shrink-0">
+                        <FileIcon className={`size-4 ${meta.colorClass}`} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">
                           {file.name}
                         </p>
+                        <p className="text-xs text-muted-foreground">
+                          {meta.ext} document
+                        </p>
                       </div>
-                      <div className="mt-3 pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>Open file</span>
-                        <Download className="size-3.5 group-hover:text-primary transition-colors" />
-                      </div>
+                      <Download className="size-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
                     </a>
                   );
                 })}
               </div>
             </section>
           )}
-        </>
+        </div>
       )}
-    </Card>
+    </div>
   );
 }

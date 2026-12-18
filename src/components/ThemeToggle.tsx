@@ -63,7 +63,7 @@ export function ThemeToggle() {
         );
         return anim.finished;
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setSpinning(false);
       });
