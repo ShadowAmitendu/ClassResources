@@ -9,6 +9,13 @@ ROOT = Path(__file__).resolve().parent
 MANIFEST = json.loads((ROOT / "resources.manifest.json").read_text(encoding="utf-8"))
 PROGRAMS = tuple(p["id"] for p in MANIFEST["programs"])
 CATEGORIES = tuple(c["id"] for c in MANIFEST["categories"])
+BANNED_EXTENSIONS = {ext.lower() for ext in MANIFEST.get("bannedExtensions", [])}
+BANNED_FILES = {name.lower() for name in MANIFEST.get("bannedFiles", [])}
+
+
+def is_banned(path: Path) -> bool:
+    name = path.name.lower()
+    return name.startswith(".") or name in BANNED_FILES or path.suffix.lower() in BANNED_EXTENSIONS
 
 
 def scan(folder: Path):
@@ -21,7 +28,7 @@ def scan(folder: Path):
         key=lambda path: (not path.is_dir(), path.name.lower()),
     )
     for path in items:
-        if path.name.startswith("."):
+        if is_banned(path):
             continue
         if path.is_dir():
             entries.append({

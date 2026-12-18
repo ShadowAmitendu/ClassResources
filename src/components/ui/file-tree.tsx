@@ -45,7 +45,7 @@ export function FileTreeFolder({
       onOpenChange={() => onToggle()}
       className={cn("flex flex-col", className)}
     >
-      <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/80">
+      <div className="group flex w-full items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-border/70 hover:bg-muted/80">
         {checkbox}
         <CollapsibleTrigger asChild>
           <button
@@ -62,11 +62,16 @@ export function FileTreeFolder({
               className="inline-flex shrink-0"
             >
               {open ? (
-                <FolderOpen className="size-4 text-foreground" fill="currentColor" />
+                <FolderOpen
+                  className="size-4 text-foreground"
+                  fill="currentColor"
+                  fillOpacity={0.22}
+                />
               ) : (
                 <Folder
                   className="size-4 text-muted-foreground group-hover:text-foreground transition-colors"
                   fill="currentColor"
+                  fillOpacity={0.22}
                 />
               )}
             </motion.span>
@@ -112,7 +117,7 @@ export function FileTreeFile({
   return (
     <div
       className={cn(
-        "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground",
+        "group flex w-full items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:border-border/70 hover:bg-muted/80 hover:text-foreground",
         className
       )}
     >

@@ -160,6 +160,9 @@ export function TermsPage() {
                 <li>
                   <strong className="text-foreground">Academic Integrity:</strong> Assignment solutions and presentation slide decks are shared strictly as reference guides to help students learn concepts. Do not plagiarize or submit assignments verbatim without understanding the work.
                 </li>
+                <li>
+                  <strong className="text-foreground">Banned Files:</strong> Executables (<code>.exe</code>, <code>.bat</code>, <code>.sh</code>, <code>.ps1</code>, <code>.msi</code>, <code>.dll</code>), system/temp files (<code>Thumbs.db</code>, <code>.DS_Store</code>, <code>.tmp</code>), password-protected archives, and pirated full textbooks are strictly prohibited and automatically excluded.
+                </li>
               </ul>
             </CardContent>
           </Card>

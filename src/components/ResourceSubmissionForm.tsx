@@ -160,6 +160,13 @@ export function ResourceSubmissionForm({
             />
           </div>
 
+          <p className="text-xs text-muted-foreground">
+            Banned files: executables (<code>.exe</code>, <code>.bat</code>,{" "}
+            <code>.sh</code>, <code>.ps1</code>, <code>.msi</code>), system/temp
+            files, pirated full textbooks, and password-protected archives are
+            blocked.
+          </p>
+
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <Button type="submit" className="gap-2">
               <Send className="size-4" fill="currentColor" fillOpacity={0.2} />

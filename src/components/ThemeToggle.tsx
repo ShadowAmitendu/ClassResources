@@ -83,9 +83,9 @@ export function ThemeToggle() {
               className="inline-flex items-center justify-center"
             >
               {isDark ? (
-                <Sun className="size-4" fill="currentColor" />
+                <Sun className="size-4" fill="currentColor" fillOpacity={0.22} />
               ) : (
-                <Moon className="size-4" fill="currentColor" />
+                <Moon className="size-4" fill="currentColor" fillOpacity={0.22} />
               )}
             </motion.span>
           </AnimatePresence>

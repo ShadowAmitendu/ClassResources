@@ -4,6 +4,8 @@
   "staticDirs": ["bca", "bba", "assets", "favicon_io"],
   "staticFiles": ["robots.txt", "sitemap.xml", "favicon.svg"],
   "routeAliases": ["404.html", "about.html", "changelog.html", "terms.html"],
+  "bannedExtensions": [".exe", ".bat", ".cmd", ".ps1", ".sh", ".msi", ".dll", ".vbs", ".scr", ".com", ".tmp"],
+  "bannedFiles": ["thumbs.db", "desktop.ini", ".ds_store"],
   "programs": [
     { "id": "bca", "label": "BCA", "fullName": "Bachelor of Computer Applications" },
     { "id": "bba", "label": "BBA", "fullName": "Bachelor of Business Administration" }
