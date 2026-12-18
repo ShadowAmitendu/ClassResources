@@ -233,22 +233,22 @@ export function HomePage() {
     <Layout title="Class Resources" footerRight={footerUpdated}>
       <div className="space-y-6">
         {/* Page Heading + Program & Semester Selectors */}
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-bold tracking-tight">
-                  Academic Resources
-                </h1>
-                <Badge variant="secondary" className="font-mono text-xs">
-                  {program.toUpperCase()} · {semester.toUpperCase()} SEM
-                </Badge>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Browse {program.toUpperCase()} syllabus, lecture notes, assignments, and past question papers.
-              </p>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight">
+                Academic Resources
+              </h1>
+              <Badge variant="secondary" className="font-mono text-xs">
+                {program.toUpperCase()} · {semester.toUpperCase()} SEM
+              </Badge>
             </div>
+            <p className="text-sm text-muted-foreground">
+              Browse {program.toUpperCase()} syllabus, lecture notes, assignments, and past question papers.
+            </p>
+          </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Program Switcher (BCA / BBA) */}
             <Tabs
               value={program}
@@ -259,52 +259,52 @@ export function HomePage() {
                   <TabsTrigger
                     key={p.id}
                     value={p.id}
-                    className="text-xs px-4 font-medium"
+                    className="text-xs px-3.5 font-medium"
                   >
                     {p.label}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </Tabs>
-          </div>
 
-          {/* Mobile Semester Select */}
-          <div className="md:hidden">
-            <Select
-              value={semester}
-              onValueChange={(val) => setSemester(val as SemesterId)}
-            >
-              <SelectTrigger className="w-full h-9">
-                <SelectValue placeholder="Select semester" />
-              </SelectTrigger>
-              <SelectContent>
-                {SEMESTERS.map((sem) => (
-                  <SelectItem key={sem.id} value={sem.id}>
-                    {sem.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+            {/* Mobile Semester Select */}
+            <div className="md:hidden flex-1 min-w-[160px]">
+              <Select
+                value={semester}
+                onValueChange={(val) => setSemester(val as SemesterId)}
+              >
+                <SelectTrigger className="w-full h-9">
+                  <SelectValue placeholder="Select semester" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SEMESTERS.map((sem) => (
+                    <SelectItem key={sem.id} value={sem.id}>
+                      {sem.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          {/* Desktop Semester Tabs */}
-          <div className="hidden md:block">
-            <Tabs
-              value={semester}
-              onValueChange={(val) => setSemester(val as SemesterId)}
-            >
-              <TabsList className="h-9">
-                {SEMESTERS.map((sem) => (
-                  <TabsTrigger
-                    key={sem.id}
-                    value={sem.id}
-                    className="text-xs px-3"
-                  >
-                    {sem.short}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            {/* Desktop Semester Tabs */}
+            <div className="hidden md:block">
+              <Tabs
+                value={semester}
+                onValueChange={(val) => setSemester(val as SemesterId)}
+              >
+                <TabsList className="h-9">
+                  {SEMESTERS.map((sem) => (
+                    <TabsTrigger
+                      key={sem.id}
+                      value={sem.id}
+                      className="text-xs px-3"
+                    >
+                      {sem.short}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            </div>
           </div>
         </div>
 
