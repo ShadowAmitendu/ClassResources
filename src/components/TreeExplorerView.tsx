@@ -51,7 +51,13 @@ function TreeNode({ node, onToggleFolder, onToggleFiles }: TreeNodeProps) {
             aria-label={`Select ${node.file.name}`}
           />
         }
-        icon={<FileIcon className={cn("size-4 shrink-0", meta.colorClass)} />}
+        icon={
+          <FileIcon
+            className={cn("size-4 shrink-0", meta.colorClass)}
+            fill="currentColor"
+            fillOpacity={0.22}
+          />
+        }
         rightSlot={
           <span className="flex items-center gap-2 shrink-0">
             <Badge
@@ -155,7 +161,11 @@ export function TreeExplorerView({
                     aria-label={`Select all files in ${cat.title}`}
                   />
                 )}
-                <CatIcon className="size-4 text-muted-foreground shrink-0" />
+                <CatIcon
+                  className="size-4 text-muted-foreground shrink-0"
+                  fill="currentColor"
+                  fillOpacity={0.2}
+                />
                 <h2 className="text-sm font-semibold truncate">{cat.title}</h2>
                 <Badge variant="secondary" className="text-[11px] font-normal">
                   {totalCount}

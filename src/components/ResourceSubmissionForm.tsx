@@ -162,7 +162,7 @@ export function ResourceSubmissionForm({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <Button type="submit" className="gap-2">
-              <Send className="size-4" />
+              <Send className="size-4" fill="currentColor" fillOpacity={0.2} />
               <span>Submit via GitHub Issue</span>
             </Button>
 

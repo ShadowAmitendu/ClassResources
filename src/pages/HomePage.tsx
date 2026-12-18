@@ -201,7 +201,7 @@ export function HomePage() {
               <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
                 <BreadcrumbItem className="shrink-0">
                   <BreadcrumbPage className="inline-flex items-center gap-1.5">
-                    <Home className="size-3.5 shrink-0" />
+                    <Home className="size-3.5 shrink-0" fill="currentColor" fillOpacity={0.2} />
                     <span>{program.toUpperCase()}</span>
                   </BreadcrumbPage>
                 </BreadcrumbItem>

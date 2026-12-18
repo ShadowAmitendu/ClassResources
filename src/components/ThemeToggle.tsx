@@ -82,7 +82,11 @@ export function ThemeToggle() {
               transition={{ type: "spring", stiffness: 320, damping: 22 }}
               className="inline-flex items-center justify-center"
             >
-              {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              {isDark ? (
+                <Sun className="size-4" fill="currentColor" />
+              ) : (
+                <Moon className="size-4" fill="currentColor" />
+              )}
             </motion.span>
           </AnimatePresence>
         </Button>

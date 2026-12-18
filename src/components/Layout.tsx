@@ -69,7 +69,7 @@ export function Layout({
                   transition={{ type: "spring", stiffness: 350, damping: 18 }}
                   className="inline-flex shrink-0"
                 >
-                  <BookMarked className="size-4.5" />
+                  <BookMarked className="size-4.5" fill="currentColor" fillOpacity={0.2} />
                 </motion.span>
                 <span className="truncate">{title}</span>
               </Link>
@@ -122,7 +122,7 @@ export function Layout({
                       transition={{ type: "spring", stiffness: 400, damping: 20 }}
                       className="inline-flex"
                     >
-                      <Github className="size-4" />
+                      <Github className="size-4" fill="currentColor" />
                     </motion.span>
                   </a>
                 </Button>

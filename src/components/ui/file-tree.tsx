@@ -62,9 +62,12 @@ export function FileTreeFolder({
               className="inline-flex shrink-0"
             >
               {open ? (
-                <FolderOpen className="size-4 text-foreground" />
+                <FolderOpen className="size-4 text-foreground" fill="currentColor" />
               ) : (
-                <Folder className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                <Folder
+                  className="size-4 text-muted-foreground group-hover:text-foreground transition-colors"
+                  fill="currentColor"
+                />
               )}
             </motion.span>
             <span className="truncate flex-1">{name}</span>
