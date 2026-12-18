@@ -138,12 +138,10 @@ export function getFileMeta(filename: string): FileTypeMeta {
   };
 }
 
-export async function downloadCategoryZip(
-  categoryId: CategoryId,
-  semester: SemesterId,
-  nodes: ResourceNode[]
+export async function downloadSelectedZip(
+  zipName: string,
+  files: ResourceFile[]
 ): Promise<boolean> {
-  const files = flattenFiles(nodes);
   if (!files.length) return false;
 
   const zip = new JSZip();
@@ -165,6 +163,15 @@ export async function downloadCategoryZip(
   );
 
   const content = await zip.generateAsync({ type: "blob" });
-  saveAs(content, `${categoryId}_${semester}_sem.zip`);
+  saveAs(content, zipName);
   return true;
+}
+
+export async function downloadCategoryZip(
+  categoryId: CategoryId,
+  semester: SemesterId,
+  nodes: ResourceNode[]
+): Promise<boolean> {
+  const files = flattenFiles(nodes);
+  return downloadSelectedZip(`${categoryId}_${semester}_sem.zip`, files);
 }

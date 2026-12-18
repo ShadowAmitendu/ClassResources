@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   CATEGORIES,
   downloadCategoryZip,
@@ -27,6 +28,7 @@ import type {
   SemesterData,
   SemesterId,
 } from "@/types/resources";
+import { cn } from "@/lib/utils";
 
 export interface ExplorerLevel {
   name: string;
@@ -49,7 +51,21 @@ interface FolderExplorerViewProps {
   isRoot: boolean;
   data: SemesterData;
   searchQuery: string;
+  selectedPaths: Set<string>;
+  onToggleFiles: (paths: string[], select: boolean) => void;
   onOpenFolder: (folder: ExplorerItem) => void;
+}
+
+function getFolderCheckState(
+  children: ResourceNode[],
+  selectedPaths: Set<string>
+): boolean | "indeterminate" {
+  const files = flattenFiles(children);
+  if (files.length === 0) return false;
+  const selectedCount = files.filter((f) => selectedPaths.has(f.path)).length;
+  if (selectedCount === 0) return false;
+  if (selectedCount === files.length) return true;
+  return "indeterminate";
 }
 
 export function FolderExplorerView({
@@ -58,6 +74,8 @@ export function FolderExplorerView({
   isRoot,
   data,
   searchQuery,
+  selectedPaths,
+  onToggleFiles,
   onOpenFolder,
 }: FolderExplorerViewProps) {
   const [zipping, setZipping] = React.useState(false);
@@ -103,30 +121,46 @@ export function FolderExplorerView({
             {matches.map(({ file, pathName }) => {
               const meta = getFileMeta(file.name);
               const FileIcon = meta.Icon;
+              const isSelected = selectedPaths.has(file.path);
               return (
-                <a
+                <div
                   key={file.path}
-                  href={resolveAssetUrl(file.url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={file.name}
-                  className="group flex items-start gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50"
+                  className={cn(
+                    "group flex items-start gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
+                    isSelected && "border-primary/60 bg-accent/40"
+                  )}
                 >
-                  <div className="mt-0.5 rounded-md border bg-muted/40 p-2 shrink-0">
-                    <FileIcon className={`size-4 ${meta.colorClass}`} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
-                      {file.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {pathName}
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="text-[10px] shrink-0">
-                    {meta.ext}
-                  </Badge>
-                </a>
+                  <Checkbox
+                    checked={isSelected}
+                    onCheckedChange={(checked) =>
+                      onToggleFiles([file.path], Boolean(checked))
+                    }
+                    aria-label={`Select ${file.name}`}
+                    className="mt-1.5"
+                  />
+                  <a
+                    href={resolveAssetUrl(file.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={file.name}
+                    className="flex items-start gap-3 min-w-0 flex-1"
+                  >
+                    <div className="mt-0.5 rounded-md border bg-muted/40 p-2 shrink-0">
+                      <FileIcon className={`size-4 ${meta.colorClass}`} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
+                        {file.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate mt-0.5">
+                        {pathName}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="text-[10px] shrink-0">
+                      {meta.ext}
+                    </Badge>
+                  </a>
+                </div>
               );
             })}
           </div>
@@ -142,6 +176,8 @@ export function FolderExplorerView({
     (item): item is ResourceFile => item.type === "file"
   );
   const totalInCurrentFolder = flattenFiles(currentLevel.items as ResourceNode[]).length;
+
+  const filesCheckState = getFolderCheckState(files, selectedPaths);
 
   const handleDownloadFolder = async () => {
     if (zipping || totalInCurrentFolder === 0) return;
@@ -209,28 +245,52 @@ export function FolderExplorerView({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {folders.map((folder) => {
-                  const fileCount = flattenFiles(folder.children || []).length;
+                  const nestedFiles = flattenFiles(folder.children || []);
+                  const fileCount = nestedFiles.length;
                   const FolderGlyph = folder.categoryIcon || Folder;
+                  const checkState = getFolderCheckState(
+                    folder.children || [],
+                    selectedPaths
+                  );
                   return (
-                    <button
+                    <div
                       key={folder.path || folder.name}
-                      type="button"
-                      onClick={() => onOpenFolder(folder)}
-                      className="group flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50 cursor-pointer"
+                      className={cn(
+                        "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
+                        checkState === true && "border-primary/60 bg-accent/40"
+                      )}
                     >
-                      <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0">
-                        <FolderGlyph className="size-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium leading-snug line-clamp-2 break-words">
-                          {folder.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {fileCount} file{fileCount === 1 ? "" : "s"}
-                        </p>
-                      </div>
-                      <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
+                      {fileCount > 0 && (
+                        <Checkbox
+                          checked={checkState}
+                          onCheckedChange={(checked) =>
+                            onToggleFiles(
+                              nestedFiles.map((f) => f.path),
+                              checked === true
+                            )
+                          }
+                          aria-label={`Select all files in ${folder.name}`}
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenFolder(folder)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                      >
+                        <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0">
+                          <FolderGlyph className="size-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium leading-snug line-clamp-2 break-words">
+                            {folder.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {fileCount} file{fileCount === 1 ? "" : "s"}
+                          </p>
+                        </div>
+                        <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -239,36 +299,66 @@ export function FolderExplorerView({
 
           {files.length > 0 && (
             <section className="space-y-2.5">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <File className="size-3.5" />
-                <span>Files ({files.length})</span>
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <File className="size-3.5" />
+                  <span>Files ({files.length})</span>
+                </h3>
+                <label className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer select-none">
+                  <Checkbox
+                    checked={filesCheckState}
+                    onCheckedChange={(checked) =>
+                      onToggleFiles(
+                        files.map((f) => f.path),
+                        checked === true
+                      )
+                    }
+                    aria-label="Select all files in this folder"
+                  />
+                  <span>Select all</span>
+                </label>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {files.map((file) => {
                   const meta = getFileMeta(file.name);
                   const FileIcon = meta.Icon;
+                  const isSelected = selectedPaths.has(file.path);
                   return (
-                    <a
+                    <div
                       key={file.path}
-                      href={resolveAssetUrl(file.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={file.name}
-                      className="group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50"
+                      className={cn(
+                        "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
+                        isSelected && "border-primary/60 bg-accent/40"
+                      )}
                     >
-                      <div className="rounded-md border bg-muted/40 p-2 shrink-0">
-                        <FileIcon className={`size-4 ${meta.colorClass}`} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
-                          {file.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {meta.ext} document
-                        </p>
-                      </div>
-                      <Download className="size-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
-                    </a>
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) =>
+                          onToggleFiles([file.path], Boolean(checked))
+                        }
+                        aria-label={`Select ${file.name}`}
+                      />
+                      <a
+                        href={resolveAssetUrl(file.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={file.name}
+                        className="flex items-center gap-3 min-w-0 flex-1"
+                      >
+                        <div className="rounded-md border bg-muted/40 p-2 shrink-0">
+                          <FileIcon className={`size-4 ${meta.colorClass}`} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
+                            {file.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {meta.ext} document
+                          </p>
+                        </div>
+                        <Download className="size-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
+                      </a>
+                    </div>
                   );
                 })}
               </div>

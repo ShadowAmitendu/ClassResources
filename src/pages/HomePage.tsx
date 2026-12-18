@@ -4,12 +4,15 @@ import {
   ArrowUp,
   ChevronsDownUp,
   ChevronsUpDown,
+  Download,
   Folder,
   Home,
   ListTree,
+  Loader2,
   Search,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -48,10 +51,11 @@ import { NoticeBanner } from "@/components/NoticeBanner";
 import {
   CATEGORIES,
   SEMESTERS,
+  downloadSelectedZip,
   flattenFiles,
   resolveAssetUrl,
 } from "@/lib/resources";
-import type { SemesterData, SemesterId } from "@/types/resources";
+import type { ResourceFile, SemesterData, SemesterId } from "@/types/resources";
 
 type ViewMode = "folder" | "tree";
 
@@ -66,6 +70,10 @@ export function HomePage() {
   const [error, setError] = React.useState<boolean>(false);
   const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [explorerPath, setExplorerPath] = React.useState<ExplorerLevel[]>([]);
+  const [selectedPaths, setSelectedPaths] = React.useState<Set<string>>(
+    () => new Set()
+  );
+  const [zippingSelected, setZippingSelected] = React.useState<boolean>(false);
   const [expandAllSignal, setExpandAllSignal] = React.useState({
     open: false,
     version: 0,
@@ -76,6 +84,7 @@ export function HomePage() {
     setLoading(true);
     setError(false);
     setSearchQuery("");
+    setSelectedPaths(new Set());
     setExpandAllSignal({ open: false, version: 0 });
 
     fetch(`${resolveAssetUrl(`bca/data/${semester}.json`)}?t=${Date.now()}`)
@@ -135,13 +144,54 @@ export function HomePage() {
     setSearchQuery("");
   };
 
-  const totalFiles = React.useMemo(() => {
-    if (!data) return 0;
-    return CATEGORIES.reduce(
-      (sum, cat) => sum + flattenFiles(data[cat.id] || []).length,
-      0
-    );
+  const handleToggleFiles = React.useCallback(
+    (paths: string[], select: boolean) => {
+      setSelectedPaths((prev) => {
+        const next = new Set(prev);
+        for (const p of paths) {
+          if (select) next.add(p);
+          else next.delete(p);
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const allSemesterFiles = React.useMemo(() => {
+    if (!data) return [] as ResourceFile[];
+    return CATEGORIES.flatMap((cat) => flattenFiles(data[cat.id] || []));
   }, [data]);
+
+  const totalFiles = allSemesterFiles.length;
+
+  const handleDownloadSelected = async () => {
+    if (zippingSelected || selectedPaths.size === 0) return;
+    const filesToDownload = allSemesterFiles.filter((f) =>
+      selectedPaths.has(f.path)
+    );
+    if (!filesToDownload.length) return;
+
+    setZippingSelected(true);
+    try {
+      const ok = await downloadSelectedZip(
+        `selected_${semester}_sem.zip`,
+        filesToDownload
+      );
+      if (ok) {
+        toast.success(
+          `Downloaded ${filesToDownload.length} selected file${
+            filesToDownload.length === 1 ? "" : "s"
+          }`
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error zipping selected files");
+    } finally {
+      setZippingSelected(false);
+    }
+  };
 
   const currentLevel: ExplorerLevel = explorerPath[explorerPath.length - 1] || {
     name: `${semester.toUpperCase()} SEMESTER`,
@@ -215,7 +265,7 @@ export function HomePage() {
 
         {/* Toolbar: Breadcrumbs + Search + View Switcher */}
         <div className="flex flex-col gap-3">
-          {/* Breadcrumb Bar (Full Width, No Ugly Scrollbar) */}
+          {/* Breadcrumb Bar */}
           <div className="flex items-center gap-2 w-full rounded-lg border bg-muted/30 px-2.5 py-1.5">
             {viewMode === "folder" && (
               <>
@@ -382,6 +432,44 @@ export function HomePage() {
           </div>
         </div>
 
+        {/* Selection Action Bar */}
+        {selectedPaths.size > 0 && (
+          <div className="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-md">
+            <div className="flex items-center gap-2 text-sm">
+              <Badge variant="default">{selectedPaths.size}</Badge>
+              <span className="font-medium">
+                file{selectedPaths.size === 1 ? "" : "s"} selected
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedPaths(new Set())}
+                className="h-8 text-xs"
+              >
+                <X className="size-3.5" />
+                <span>Clear</span>
+              </Button>
+              <Button
+                size="sm"
+                disabled={zippingSelected}
+                onClick={handleDownloadSelected}
+                className="h-8 text-xs"
+              >
+                {zippingSelected ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Download className="size-3.5" />
+                )}
+                <span>
+                  {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+                </span>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Main Content */}
         {loading ? (
           <div className="space-y-3">
@@ -406,6 +494,8 @@ export function HomePage() {
                 isRoot={explorerPath.length <= 1}
                 data={data}
                 searchQuery={searchQuery}
+                selectedPaths={selectedPaths}
+                onToggleFiles={handleToggleFiles}
                 onOpenFolder={handleOpenFolder}
               />
             ) : (
@@ -414,6 +504,8 @@ export function HomePage() {
                 data={data}
                 searchQuery={searchQuery}
                 expandAllSignal={expandAllSignal}
+                selectedPaths={selectedPaths}
+                onToggleFiles={handleToggleFiles}
               />
             )}
             <NoticeBanner semester={semester} totalFiles={totalFiles} />
