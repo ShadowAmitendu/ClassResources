@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 interface LayoutProps {
   title?: string;
+  pageTitle?: string;
   showBack?: boolean;
   footerRight?: string;
   children: React.ReactNode;
@@ -29,14 +30,27 @@ const NAV_LINKS = [
 
 export function Layout({
   title = "Class Resources",
+  pageTitle,
   showBack = false,
   footerRight = "Class Resources",
   children,
 }: LayoutProps) {
   const { pathname } = useLocation();
 
+  React.useEffect(() => {
+    document.title = pageTitle
+      ? `${pageTitle} — Class Resources`
+      : "Class Resources — BCA & BBA Academic Hub";
+  }, [pageTitle]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:border focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:outline-2 focus:outline-ring"
+      >
+        Skip to content
+      </a>
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6 min-w-0">
@@ -136,7 +150,11 @@ export function Layout({
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-6 sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-6 sm:py-8 focus:outline-none"
+      >
         {children}
       </main>
 

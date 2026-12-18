@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function TermsPage() {
   return (
-    <Layout title="Class Resources" showBack>
+    <Layout title="Class Resources" pageTitle="Terms & Conditions" showBack>
       <div className="space-y-6">
         <Breadcrumb>
           <BreadcrumbList>

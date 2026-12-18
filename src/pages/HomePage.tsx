@@ -118,8 +118,19 @@ export function HomePage() {
     : "Class Resources";
 
   return (
-    <Layout title="Class Resources" footerRight={footerUpdated}>
+    <Layout
+      title="Class Resources"
+      pageTitle={`${program.toUpperCase()} ${semester.toUpperCase()} Semester`}
+      footerRight={footerUpdated}
+    >
       <div className="space-y-6">
+        <div role="status" aria-live="polite" className="sr-only">
+          {loading
+            ? `Loading ${program.toUpperCase()} ${semester} semester resources`
+            : searchQuery.trim()
+              ? `Filtered ${program.toUpperCase()} ${semester} semester for ${searchQuery.trim()}`
+              : `Showing ${explorer.totalFiles} files for ${program.toUpperCase()} ${semester} semester`}
+        </div>
         {/* Page Heading + Program & Semester Selectors */}
         <div className="space-y-4">
           <div className="flex flex-col gap-1">

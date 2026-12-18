@@ -44,16 +44,35 @@ export function ResourceSubmissionForm({
   const [category, setCategory] = React.useState<string>("Lecture notes");
   const [subject, setSubject] = React.useState<string>("");
   const [details, setDetails] = React.useState<string>("");
+  const [errors, setErrors] = React.useState<{
+    subject?: string;
+    details?: string;
+  }>({});
+
+  const subjectRef = React.useRef<HTMLInputElement>(null);
+  const detailsRef = React.useRef<HTMLTextAreaElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanSubject = subject.trim();
     const cleanDetails = details.trim();
-    if (!cleanSubject || !cleanDetails) {
-      toast.error("Please enter both a subject name and resource details.");
+    const nextErrors: { subject?: string; details?: string } = {};
+
+    if (!cleanSubject) {
+      nextErrors.subject = "Enter a subject name.";
+    }
+    if (!cleanDetails) {
+      nextErrors.details = "Enter resource links or file details.";
+    }
+
+    if (nextErrors.subject || nextErrors.details) {
+      setErrors(nextErrors);
+      if (nextErrors.subject) subjectRef.current?.focus();
+      else if (nextErrors.details) detailsRef.current?.focus();
       return;
     }
 
+    setErrors({});
     const issueUrl = buildSubmissionIssueUrl({
       program,
       semester,
@@ -77,7 +96,7 @@ export function ResourceSubmissionForm({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="sub-program">Program</Label>
@@ -137,27 +156,51 @@ export function ResourceSubmissionForm({
           <div className="space-y-1.5">
             <Label htmlFor="sub-subject">Subject</Label>
             <Input
+              ref={subjectRef}
               id="sub-subject"
+              name="subject"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                if (errors.subject) setErrors((prev) => ({ ...prev, subject: undefined }));
+              }}
               placeholder={
                 program === "bba"
                   ? "e.g. Principles of Management, Business Economics"
                   : "e.g. Machine Learning, Computer Networking"
               }
+              aria-invalid={Boolean(errors.subject)}
+              aria-describedby={errors.subject ? "sub-subject-error" : undefined}
               required
             />
+            {errors.subject && (
+              <p id="sub-subject-error" className="text-xs text-destructive">
+                {errors.subject}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="sub-details">Resource details and links</Label>
             <Textarea
+              ref={detailsRef}
               id="sub-details"
+              name="details"
               value={details}
-              onChange={(e) => setDetails(e.target.value)}
+              onChange={(e) => {
+                setDetails(e.target.value);
+                if (errors.details) setErrors((prev) => ({ ...prev, details: undefined }));
+              }}
               placeholder="Paste Google Drive / OneDrive links or describe the PDFs, module numbers, and exam year. You can also drag and drop PDFs into the GitHub issue after clicking Submit."
+              aria-invalid={Boolean(errors.details)}
+              aria-describedby={errors.details ? "sub-details-error" : undefined}
               required
             />
+            {errors.details && (
+              <p id="sub-details-error" className="text-xs text-destructive">
+                {errors.details}
+              </p>
+            )}
           </div>
 
           <p className="text-xs text-muted-foreground">

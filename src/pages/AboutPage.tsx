@@ -73,7 +73,7 @@ const SECTIONS: {
 
 export function AboutPage() {
   return (
-    <Layout title="Class Resources" showBack>
+    <Layout title="Class Resources" pageTitle="About" showBack>
       <div className="space-y-6">
         <Breadcrumb>
           <BreadcrumbList>
