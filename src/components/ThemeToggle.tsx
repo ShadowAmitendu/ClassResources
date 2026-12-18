@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -6,14 +7,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = React.useState<boolean>(() => {
     if (typeof document === "undefined") return false;
     return document.documentElement.classList.contains("dark");
   });
-  const [spinning, setSpinning] = React.useState(false);
 
   const applyTheme = (next: "light" | "dark") => {
     document.documentElement.classList.toggle("dark", next === "dark");
@@ -39,8 +38,6 @@ export function ThemeToggle() {
       Math.max(y, window.innerHeight - y)
     );
 
-    setSpinning(true);
-
     const transition = document.startViewTransition(() => {
       applyTheme(next);
     });
@@ -63,10 +60,7 @@ export function ThemeToggle() {
         );
         return anim.finished;
       })
-      .catch(() => { })
-      .finally(() => {
-        setSpinning(false);
-      });
+      .catch(() => {});
   };
 
   return (
@@ -77,16 +71,20 @@ export function ThemeToggle() {
           size="icon"
           onClick={handleToggle}
           aria-label="Toggle theme"
-          className="rounded-full"
+          className="size-8 overflow-hidden"
         >
-          <span
-            className={cn(
-              "inline-flex transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-              spinning && "rotate-[360deg] scale-90"
-            )}
-          >
-            {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
-          </span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={isDark ? "sun" : "moon"}
+              initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 22 }}
+              className="inline-flex items-center justify-center"
+            >
+              {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </motion.span>
+          </AnimatePresence>
         </Button>
       </TooltipTrigger>
       <TooltipContent>

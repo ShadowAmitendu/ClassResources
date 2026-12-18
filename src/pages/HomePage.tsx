@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowUp,
@@ -433,42 +434,50 @@ export function HomePage() {
         </div>
 
         {/* Selection Action Bar */}
-        {selectedPaths.size > 0 && (
-          <div className="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-md">
-            <div className="flex items-center gap-2 text-sm">
-              <Badge variant="default">{selectedPaths.size}</Badge>
-              <span className="font-medium">
-                file{selectedPaths.size === 1 ? "" : "s"} selected
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedPaths(new Set())}
-                className="h-8 text-xs"
-              >
-                <X className="size-3.5" />
-                <span>Clear</span>
-              </Button>
-              <Button
-                size="sm"
-                disabled={zippingSelected}
-                onClick={handleDownloadSelected}
-                className="h-8 text-xs"
-              >
-                {zippingSelected ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Download className="size-3.5" />
-                )}
-                <span>
-                  {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+        <AnimatePresence>
+          {selectedPaths.size > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-md"
+            >
+              <div className="flex items-center gap-2 text-sm">
+                <Badge variant="default">{selectedPaths.size}</Badge>
+                <span className="font-medium">
+                  file{selectedPaths.size === 1 ? "" : "s"} selected
                 </span>
-              </Button>
-            </div>
-          </div>
-        )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedPaths(new Set())}
+                  className="h-8 text-xs"
+                >
+                  <X className="size-3.5" />
+                  <span>Clear</span>
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={zippingSelected}
+                  onClick={handleDownloadSelected}
+                  className="h-8 text-xs"
+                >
+                  {zippingSelected ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Download className="size-3.5" />
+                  )}
+                  <span>
+                    {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+                  </span>
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Main Content */}
         {loading ? (
@@ -487,27 +496,37 @@ export function HomePage() {
           </Alert>
         ) : (
           <>
-            {viewMode === "folder" ? (
-              <FolderExplorerView
-                semester={semester}
-                currentLevel={currentLevel}
-                isRoot={explorerPath.length <= 1}
-                data={data}
-                searchQuery={searchQuery}
-                selectedPaths={selectedPaths}
-                onToggleFiles={handleToggleFiles}
-                onOpenFolder={handleOpenFolder}
-              />
-            ) : (
-              <TreeExplorerView
-                semester={semester}
-                data={data}
-                searchQuery={searchQuery}
-                expandAllSignal={expandAllSignal}
-                selectedPaths={selectedPaths}
-                onToggleFiles={handleToggleFiles}
-              />
-            )}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${semester}-${viewMode}-${currentLevel.name}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+              >
+                {viewMode === "folder" ? (
+                  <FolderExplorerView
+                    semester={semester}
+                    currentLevel={currentLevel}
+                    isRoot={explorerPath.length <= 1}
+                    data={data}
+                    searchQuery={searchQuery}
+                    selectedPaths={selectedPaths}
+                    onToggleFiles={handleToggleFiles}
+                    onOpenFolder={handleOpenFolder}
+                  />
+                ) : (
+                  <TreeExplorerView
+                    semester={semester}
+                    data={data}
+                    searchQuery={searchQuery}
+                    expandAllSignal={expandAllSignal}
+                    selectedPaths={selectedPaths}
+                    onToggleFiles={handleToggleFiles}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
             <NoticeBanner semester={semester} totalFiles={totalFiles} />
           </>
         )}

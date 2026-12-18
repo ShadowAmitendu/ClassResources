@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import { ArrowLeft, BookMarked, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -49,7 +50,14 @@ export function Layout({
                       className="-ml-2 size-8 shrink-0"
                     >
                       <Link to="/" aria-label="Back to resources">
-                        <ArrowLeft className="size-4" />
+                        <motion.span
+                          whileHover={{ x: -2 }}
+                          whileTap={{ scale: 0.9 }}
+                          transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                          className="inline-flex"
+                        >
+                          <ArrowLeft className="size-4" />
+                        </motion.span>
                       </Link>
                     </Button>
                   </TooltipTrigger>
@@ -59,9 +67,16 @@ export function Layout({
 
               <Link
                 to="/"
-                className="flex items-center gap-2 font-semibold tracking-tight text-sm sm:text-base truncate"
+                className="group flex items-center gap-2 font-semibold tracking-tight text-sm sm:text-base truncate"
               >
-                <BookMarked className="size-4.5 shrink-0" />
+                <motion.span
+                  whileHover={{ rotate: -8, scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 350, damping: 18 }}
+                  className="inline-flex shrink-0"
+                >
+                  <BookMarked className="size-4.5" />
+                </motion.span>
                 <span className="truncate">{title}</span>
               </Link>
             </div>
@@ -77,13 +92,20 @@ export function Layout({
                     key={link.to}
                     to={link.to}
                     className={cn(
-                      "transition-colors hover:text-foreground",
+                      "relative py-1 transition-colors hover:text-foreground",
                       active
                         ? "font-medium text-foreground"
                         : "text-muted-foreground"
                     )}
                   >
                     {link.label}
+                    {active && (
+                      <motion.span
+                        layoutId="active-nav-indicator"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-x-0 -bottom-[1px] h-0.5 rounded-full bg-foreground"
+                      />
+                    )}
                   </Link>
                 );
               })}
@@ -100,7 +122,14 @@ export function Layout({
                     rel="noopener noreferrer"
                     aria-label="Open GitHub repository"
                   >
-                    <Github className="size-4" />
+                    <motion.span
+                      whileHover={{ scale: 1.15, rotate: 6 }}
+                      whileTap={{ scale: 0.9 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                      className="inline-flex"
+                    >
+                      <Github className="size-4" />
+                    </motion.span>
                   </a>
                 </Button>
               </TooltipTrigger>

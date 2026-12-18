@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion } from "framer-motion";
 import {
   ChevronRight,
   Download,
@@ -244,7 +245,7 @@ export function FolderExplorerView({
                 </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {folders.map((folder) => {
+                {folders.map((folder, idx) => {
                   const nestedFiles = flattenFiles(folder.children || []);
                   const fileCount = nestedFiles.length;
                   const FolderGlyph = folder.categoryIcon || Folder;
@@ -253,8 +254,13 @@ export function FolderExplorerView({
                     selectedPaths
                   );
                   return (
-                    <div
+                    <motion.div
                       key={folder.path || folder.name}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.2) }}
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.99 }}
                       className={cn(
                         "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
                         checkState === true && "border-primary/60 bg-accent/40"
@@ -277,7 +283,7 @@ export function FolderExplorerView({
                         onClick={() => onOpenFolder(folder)}
                         className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                       >
-                        <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0">
+                        <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0 transition-transform duration-200 group-hover:scale-105">
                           <FolderGlyph className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -290,7 +296,7 @@ export function FolderExplorerView({
                         </div>
                         <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                       </button>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -319,13 +325,18 @@ export function FolderExplorerView({
                 </label>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {files.map((file) => {
+                {files.map((file, idx) => {
                   const meta = getFileMeta(file.name);
                   const FileIcon = meta.Icon;
                   const isSelected = selectedPaths.has(file.path);
                   return (
-                    <div
+                    <motion.div
                       key={file.path}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.2) }}
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.99 }}
                       className={cn(
                         "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
                         isSelected && "border-primary/60 bg-accent/40"
@@ -345,7 +356,7 @@ export function FolderExplorerView({
                         title={file.name}
                         className="flex items-center gap-3 min-w-0 flex-1"
                       >
-                        <div className="rounded-md border bg-muted/40 p-2 shrink-0">
+                        <div className="rounded-md border bg-muted/40 p-2 shrink-0 transition-transform duration-200 group-hover:scale-105">
                           <FileIcon className={`size-4 ${meta.colorClass}`} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -356,9 +367,9 @@ export function FolderExplorerView({
                             {meta.ext} document
                           </p>
                         </div>
-                        <Download className="size-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
+                        <Download className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-y-0.5 shrink-0 transition-all" />
                       </a>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>

@@ -1,10 +1,7 @@
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Folder, FolderOpen } from "lucide-react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
 interface FileTreeProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -68,21 +65,39 @@ export function FileTreeFolder({
             aria-expanded={open}
             className="flex flex-1 min-w-0 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
           >
-            {open ? (
-              <FolderOpen className="size-4 shrink-0 text-foreground" />
-            ) : (
-              <Folder className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-            )}
+            <motion.span
+              key={open ? "open" : "closed"}
+              initial={{ scale: 0.85, rotate: open ? -6 : 6 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 450, damping: 24 }}
+              className="inline-flex shrink-0"
+            >
+              {open ? (
+                <FolderOpen className="size-4 text-foreground" />
+              ) : (
+                <Folder className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              )}
+            </motion.span>
             <span className="truncate flex-1">{name}</span>
             {badge}
           </button>
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent>
-        <div className="ml-4 mt-0.5 flex flex-col gap-0.5 border-l border-border/80 pl-3">
-          {children}
-        </div>
-      </CollapsibleContent>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="ml-4 mt-0.5 flex flex-col gap-0.5 border-l border-border/80 pl-3">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Collapsible>
   );
 }
@@ -103,7 +118,9 @@ export function FileTreeFile({
   ...props
 }: FileTreeFileProps) {
   return (
-    <div
+    <motion.div
+      whileHover={{ x: 2 }}
+      transition={{ type: "spring", stiffness: 500, damping: 30 }}
       className={cn(
         "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground",
         className
@@ -119,6 +136,6 @@ export function FileTreeFile({
         <span className="truncate flex-1">{name}</span>
         {rightSlot}
       </a>
-    </div>
+    </motion.div>
   );
 }
