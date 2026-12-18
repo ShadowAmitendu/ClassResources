@@ -3,6 +3,11 @@ import { Bell, CalendarOff, Clock, Hammer, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
 import { BLANK_SUBMISSION_ISSUE_URL } from "@/lib/resources";
 import type { ProgramId, SemesterId } from "@/types/resources";
@@ -79,16 +84,21 @@ export function NoticeBanner({
               syllabus is published.
             </p>
             <div>
-              <Button size="sm" asChild>
-                <a
-                  href={BLANK_SUBMISSION_ISSUE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Bell className="size-4" />
-                  Got syllabus updates? Let us know
-                </a>
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button size="sm" asChild>
+                    <a
+                      href={BLANK_SUBMISSION_ISSUE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Bell className="size-4" />
+                      Got syllabus updates? Let us know
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Open a GitHub issue with syllabus updates</TooltipContent>
+              </Tooltip>
             </div>
           </AlertDescription>
         </Alert>
@@ -114,16 +124,21 @@ export function NoticeBanner({
               welcome!
             </p>
             <div>
-              <Button size="sm" asChild>
-                <a
-                  href={BLANK_SUBMISSION_ISSUE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Upload className="size-4" />
-                  Contribute resources
-                </a>
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button size="sm" asChild>
+                    <a
+                      href={BLANK_SUBMISSION_ISSUE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Upload className="size-4" />
+                      Contribute resources
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Open a GitHub issue to contribute files</TooltipContent>
+              </Tooltip>
             </div>
           </AlertDescription>
         </Alert>

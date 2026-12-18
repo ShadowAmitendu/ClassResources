@@ -92,9 +92,14 @@ export function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="w-32 sm:w-36">
               <Select value={program} onValueChange={handleProgramChange}>
-                <SelectTrigger aria-label="Select program" className="h-9 font-medium">
-                  <SelectValue placeholder="Program" />
-                </SelectTrigger>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SelectTrigger aria-label="Select program" className="h-9 font-medium">
+                      <SelectValue placeholder="Program" />
+                    </SelectTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>Select degree program</TooltipContent>
+                </Tooltip>
                 <SelectContent>
                   {PROGRAMS.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
@@ -107,9 +112,14 @@ export function HomePage() {
 
             <div className="md:hidden flex-1 min-w-[160px]">
               <Select value={semester} onValueChange={handleSemesterChange}>
-                <SelectTrigger aria-label="Select semester" className="w-full h-9">
-                  <SelectValue placeholder="Select semester" />
-                </SelectTrigger>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SelectTrigger aria-label="Select semester" className="w-full h-9">
+                      <SelectValue placeholder="Select semester" />
+                    </SelectTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>Select semester</TooltipContent>
+                </Tooltip>
                 <SelectContent>
                   {SEMESTERS.map((sem) => (
                     <SelectItem key={sem.id} value={sem.id}>
@@ -124,13 +134,17 @@ export function HomePage() {
               <Tabs value={semester} onValueChange={handleSemesterChange}>
                 <TabsList className="h-9">
                   {SEMESTERS.map((sem) => (
-                    <TabsTrigger
-                      key={sem.id}
-                      value={sem.id}
-                      className="text-xs px-3"
-                    >
-                      {sem.short}
-                    </TabsTrigger>
+                    <Tooltip key={sem.id}>
+                      <TooltipTrigger asChild>
+                        <TabsTrigger
+                          value={sem.id}
+                          className="text-xs px-3"
+                        >
+                          {sem.short}
+                        </TabsTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>View {sem.label} resources</TooltipContent>
+                    </Tooltip>
                   ))}
                 </TabsList>
               </Tabs>
@@ -153,14 +167,19 @@ export function HomePage() {
               className="h-9 pl-8 pr-8"
             />
             {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="size-3.5" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Clear search</TooltipContent>
+              </Tooltip>
             )}
           </div>
 
@@ -209,29 +228,39 @@ export function HomePage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={explorer.clearSelection}
-                    className="h-8 text-xs"
-                  >
-                    <X className="size-3.5" />
-                    <span>Clear</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={Boolean(explorer.downloadingKey)}
-                    onClick={explorer.downloadSelection}
-                    className="h-8 text-xs"
-                  >
-                    {zippingSelected ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Download className="size-3.5" />
-                    )}
-                    <span>
-                      {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
-                    </span>
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        onClick={explorer.clearSelection}
+                        className="h-8 text-xs"
+                      >
+                        <X className="size-3.5" />
+                        <span>Clear</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Clear selected files</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        disabled={Boolean(explorer.downloadingKey)}
+                        onClick={explorer.downloadSelection}
+                        className="h-8 text-xs"
+                      >
+                        {zippingSelected ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Download className="size-3.5" />
+                        )}
+                        <span>
+                          {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+                        </span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Download selected files as .zip</TooltipContent>
+                  </Tooltip>
                 </div>
               </motion.div>
             </div>

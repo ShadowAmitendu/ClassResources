@@ -22,6 +22,11 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getFileMeta, resolveAssetUrl } from "@/lib/resources";
 import type { ProjectedCategory, ProjectedNode } from "@/lib/tree-explorer";
 import type { CategoryId, ResourceFile } from "@/types/resources";
@@ -78,15 +83,22 @@ function TreeNode({
         <ContextMenuTrigger asChild>
           <div className="rounded-md border border-border/50 odd:bg-background even:bg-muted/35 transition-colors hover:border-border">
             <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground">
-              <span className="inline-flex size-4 shrink-0 items-center justify-center">
-                <Checkbox
-                  checked={node.selected}
-                  onCheckedChange={(checked) =>
-                    onToggleFiles([node.file.path], Boolean(checked))
-                  }
-                  aria-label={`Select ${node.file.name}`}
-                />
-              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex size-4 shrink-0 items-center justify-center">
+                    <Checkbox
+                      checked={node.selected}
+                      onCheckedChange={(checked) =>
+                        onToggleFiles([node.file.path], Boolean(checked))
+                      }
+                      aria-label={`Select ${node.file.name}`}
+                    />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {node.selected ? "Deselect file" : "Select file"}
+                </TooltipContent>
+              </Tooltip>
               <a
                 role="treeitem"
                 href={fileUrl}
@@ -108,7 +120,14 @@ function TreeNode({
                   >
                     {meta.ext}
                   </Badge>
-                  <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex">
+                        <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>Open or download file</TooltipContent>
+                  </Tooltip>
                 </span>
               </a>
             </div>
@@ -157,13 +176,24 @@ function TreeNode({
             <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60">
               <span className="inline-flex size-4 shrink-0 items-center justify-center">
                 {node.fileCount > 0 ? (
-                  <Checkbox
-                    checked={node.checkState}
-                    onCheckedChange={(checked) =>
-                      onToggleFiles(node.nestedFilePaths, checked === true)
-                    }
-                    aria-label={`Select all files in ${node.name}`}
-                  />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex">
+                        <Checkbox
+                          checked={node.checkState}
+                          onCheckedChange={(checked) =>
+                            onToggleFiles(node.nestedFilePaths, checked === true)
+                          }
+                          aria-label={`Select all files in ${node.name}`}
+                        />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {node.checkState === true
+                        ? `Deselect all in ${node.name}`
+                        : `Select all in ${node.name}`}
+                    </TooltipContent>
+                  </Tooltip>
                 ) : (
                   <span className="size-4 shrink-0" aria-hidden="true" />
                 )}
@@ -297,13 +327,24 @@ export function TreeExplorerView({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {totalCount > 0 && (
-                  <Checkbox
-                    checked={cat.checkState}
-                    onCheckedChange={(checked) =>
-                      onToggleFiles(cat.allFilePaths, checked === true)
-                    }
-                    aria-label={`Select all files in ${cat.title}`}
-                  />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex">
+                        <Checkbox
+                          checked={cat.checkState}
+                          onCheckedChange={(checked) =>
+                            onToggleFiles(cat.allFilePaths, checked === true)
+                          }
+                          aria-label={`Select all files in ${cat.title}`}
+                        />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {cat.checkState === true
+                        ? `Deselect all in ${cat.title}`
+                        : `Select all in ${cat.title}`}
+                    </TooltipContent>
+                  </Tooltip>
                 )}
                 <CatIcon
                   className="size-4 text-muted-foreground shrink-0"
@@ -317,21 +358,28 @@ export function TreeExplorerView({
               </div>
 
               {totalCount > 0 ? (
-                <Button
-                  size="sm"
-                  disabled={Boolean(downloadingKey)}
-                  onClick={() => onDownloadCategory(cat.id, cat.allFiles)}
-                  className="h-7 px-2.5 text-xs shrink-0"
-                >
-                  {isZipping ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Download className="size-3.5" />
-                  )}
-                  <span className="hidden sm:inline">
-                    {isZipping ? "Zipping…" : "Download all"}
-                  </span>
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="sm"
+                      disabled={Boolean(downloadingKey)}
+                      onClick={() => onDownloadCategory(cat.id, cat.allFiles)}
+                      className="h-7 px-2.5 text-xs shrink-0"
+                    >
+                      {isZipping ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Download className="size-3.5" />
+                      )}
+                      <span className="hidden sm:inline">
+                        {isZipping ? "Zipping…" : "Download all"}
+                      </span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Download all {cat.title} files (.zip)
+                  </TooltipContent>
+                </Tooltip>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
                   <Inbox className="size-3.5" />

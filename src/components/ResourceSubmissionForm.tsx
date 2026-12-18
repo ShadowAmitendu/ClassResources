@@ -20,6 +20,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   BLANK_SUBMISSION_ISSUE_URL,
   CATEGORIES,
   PROGRAMS,
@@ -211,22 +216,32 @@ export function ResourceSubmissionForm({
           </p>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <Button type="submit" className="gap-2">
-              <Send className="size-4" fill="currentColor" fillOpacity={0.2} />
-              <span>Submit via GitHub Issue</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="submit" className="gap-2">
+                  <Send className="size-4" fill="currentColor" fillOpacity={0.2} />
+                  <span>Submit via GitHub Issue</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Open a pre-filled GitHub issue</TooltipContent>
+            </Tooltip>
 
-            <Button size="sm" asChild>
-              <a
-                href={BLANK_SUBMISSION_ISSUE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="gap-1.5 text-xs"
-              >
-                <span>Open blank GitHub form</span>
-                <ExternalLink className="size-3.5" />
-              </a>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button size="sm" asChild>
+                  <a
+                    href={BLANK_SUBMISSION_ISSUE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gap-1.5 text-xs"
+                  >
+                    <span>Open blank GitHub form</span>
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Open an empty GitHub submission form</TooltipContent>
+            </Tooltip>
           </div>
         </form>
       </CardContent>
