@@ -50,14 +50,7 @@ export function Layout({
                       className="-ml-2 size-8 shrink-0"
                     >
                       <Link to="/" aria-label="Back to resources">
-                        <motion.span
-                          whileHover={{ x: -2 }}
-                          whileTap={{ scale: 0.9 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                          className="inline-flex"
-                        >
-                          <ArrowLeft className="size-4" />
-                        </motion.span>
+                        <ArrowLeft className="size-4" />
                       </Link>
                     </Button>
                   </TooltipTrigger>

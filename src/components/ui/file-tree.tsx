@@ -118,9 +118,7 @@ export function FileTreeFile({
   ...props
 }: FileTreeFileProps) {
   return (
-    <motion.div
-      whileHover={{ x: 2 }}
-      transition={{ type: "spring", stiffness: 500, damping: 30 }}
+    <div
       className={cn(
         "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground",
         className
@@ -136,6 +134,6 @@ export function FileTreeFile({
         <span className="truncate flex-1">{name}</span>
         {rightSlot}
       </a>
-    </motion.div>
+    </div>
   );
 }

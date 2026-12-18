@@ -259,7 +259,6 @@ export function FolderExplorerView({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.2) }}
-                      whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.99 }}
                       className={cn(
                         "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
@@ -283,7 +282,7 @@ export function FolderExplorerView({
                         onClick={() => onOpenFolder(folder)}
                         className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                       >
-                        <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0 transition-transform duration-200 group-hover:scale-105">
+                        <div className="rounded-md border bg-muted/50 p-2 text-foreground shrink-0">
                           <FolderGlyph className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -294,7 +293,7 @@ export function FolderExplorerView({
                             {fileCount} file{fileCount === 1 ? "" : "s"}
                           </p>
                         </div>
-                        <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
                       </button>
                     </motion.div>
                   );
@@ -335,7 +334,6 @@ export function FolderExplorerView({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.2) }}
-                      whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.99 }}
                       className={cn(
                         "group flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:bg-accent/50",
@@ -356,7 +354,7 @@ export function FolderExplorerView({
                         title={file.name}
                         className="flex items-center gap-3 min-w-0 flex-1"
                       >
-                        <div className="rounded-md border bg-muted/40 p-2 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                        <div className="rounded-md border bg-muted/40 p-2 shrink-0">
                           <FileIcon className={`size-4 ${meta.colorClass}`} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -367,7 +365,7 @@ export function FolderExplorerView({
                             {meta.ext} document
                           </p>
                         </div>
-                        <Download className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-y-0.5 shrink-0 transition-all" />
+                        <Download className="size-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
                       </a>
                     </motion.div>
                   );
