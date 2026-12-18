@@ -41,14 +41,25 @@ def scan(folder: Path):
     return entries
 
 
+SEMESTERS = tuple(s["id"] for s in MANIFEST["semesters"])
+
+
 def generate():
     for prog in PROGRAMS:
         semesters_dir = ROOT / prog / "semesters"
         data_dir = ROOT / prog / "data"
+        data_dir.mkdir(parents=True, exist_ok=True)
+
         if not semesters_dir.is_dir():
+            for sem in SEMESTERS:
+                data = {"metadata": {"lastUpdated": datetime.now().strftime("%B %d, %Y")}}
+                for category in CATEGORIES:
+                    data[category] = []
+                output = data_dir / f"{sem}.json"
+                output.write_text(json.dumps(data, indent=2), encoding="utf-8")
+                print(f"Generated {output.relative_to(ROOT).as_posix()}")
             continue
 
-        data_dir.mkdir(parents=True, exist_ok=True)
         generated_names = set()
         for semester in semesters_dir.iterdir():
             if not semester.is_dir():

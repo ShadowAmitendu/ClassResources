@@ -135,7 +135,15 @@ export async function loadSemesterIndex(
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
-  return (await res.json()) as SemesterData;
+  const contentType = res.headers.get("content-type") || "";
+  if (contentType && !contentType.includes("json")) {
+    return emptySemesterData();
+  }
+  try {
+    return (await res.json()) as SemesterData;
+  } catch {
+    return emptySemesterData();
+  }
 }
 
 export function extractArchivePath(file: ResourceFile): string {

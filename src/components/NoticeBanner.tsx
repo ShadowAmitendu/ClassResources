@@ -36,12 +36,15 @@ export function NoticeBanner({
                 Coming soon
               </Badge>
             </div>
-            <AlertDescription className="mt-1.5 space-y-3">
+            <AlertDescription className="mt-1.5 space-y-2">
               <p>
-                No BBA study materials have been added for {semester.toUpperCase()}{" "}
-                SEMESTER yet. Use the form below to submit BBA syllabus copies,
-                lecture notes, assignments, or past question papers via GitHub
-                Issue.
+                Content is coming soon for {semester.toUpperCase()} SEMESTER.
+                No BBA study materials have been added yet, and more content is
+                being prepared.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Have BBA syllabus copies, lecture notes, assignments, or past
+                question papers? Submit them below via GitHub Issue.
               </p>
             </AlertDescription>
           </Alert>
