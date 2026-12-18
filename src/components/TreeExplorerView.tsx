@@ -87,7 +87,9 @@ function TreeNode({ node, onToggleFolder, onToggleFiles }: TreeNodeProps) {
             }
             aria-label={`Select all files in ${node.name}`}
           />
-        ) : undefined
+        ) : (
+          <span className="size-4 shrink-0" aria-hidden="true" />
+        )
       }
       badge={
         <span className="text-xs text-muted-foreground font-normal tabular-nums">
@@ -198,7 +200,7 @@ export function TreeExplorerView({
             </div>
 
             {cat.visibleNodes.length > 0 && (
-              <div className="p-2 sm:p-3">
+              <div className="p-2">
                 <FileTree>
                   {cat.visibleNodes.map((node) => (
                     <TreeNode

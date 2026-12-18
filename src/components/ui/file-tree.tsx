@@ -46,7 +46,7 @@ export function FileTreeFolder({
       className={cn("flex flex-col", className)}
     >
       <div className="group flex w-full items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-border/70 hover:bg-muted/80">
-        {checkbox}
+        {checkbox && <span className="inline-flex size-4 shrink-0 items-center justify-center">{checkbox}</span>}
         <CollapsibleTrigger asChild>
           <button
             type="button"
@@ -121,7 +121,7 @@ export function FileTreeFile({
         className
       )}
     >
-      {checkbox}
+      {checkbox && <span className="inline-flex size-4 shrink-0 items-center justify-center">{checkbox}</span>}
       <a
         role="treeitem"
         className="flex flex-1 min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
