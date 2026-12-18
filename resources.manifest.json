@@ -1,0 +1,27 @@
+{
+  "base": "/ClassResources/",
+  "githubRepoUrl": "https://github.com/ShadowAmitendu/ClassResources",
+  "staticDirs": ["bca", "bba", "assets", "favicon_io"],
+  "staticFiles": ["robots.txt", "sitemap.xml", "favicon.svg"],
+  "routeAliases": ["404.html", "about.html", "changelog.html", "terms.html"],
+  "programs": [
+    { "id": "bca", "label": "BCA", "fullName": "Bachelor of Computer Applications" },
+    { "id": "bba", "label": "BBA", "fullName": "Bachelor of Business Administration" }
+  ],
+  "semesters": [
+    { "id": "1st", "label": "1ST SEMESTER", "short": "1st" },
+    { "id": "2nd", "label": "2ND SEMESTER", "short": "2nd" },
+    { "id": "3rd", "label": "3RD SEMESTER", "short": "3rd" },
+    { "id": "4th", "label": "4TH SEMESTER", "short": "4th" },
+    { "id": "5th", "label": "5TH SEMESTER", "short": "5th" },
+    { "id": "6th", "label": "6TH SEMESTER", "short": "6th" },
+    { "id": "7th", "label": "7TH SEMESTER", "short": "7th" },
+    { "id": "8th", "label": "8TH SEMESTER", "short": "8th" }
+  ],
+  "categories": [
+    { "id": "syllabus", "title": "Syllabus" },
+    { "id": "notes", "title": "Lecture notes" },
+    { "id": "assignments", "title": "Assignments" },
+    { "id": "question-papers", "title": "Question papers" }
+  ]
+}

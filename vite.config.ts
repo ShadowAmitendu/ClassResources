@@ -4,37 +4,38 @@ import { fileURLToPath } from "url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import manifest from "./resources.manifest.json" with { type: "json" };
+import {
+  copyRecursive,
+  generateResourceIndices,
+  type ManifestConfig,
+} from "./scripts/resource-index";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const configManifest = manifest as ManifestConfig;
 
-const STATIC_DIRS = ["bca", "bba", "assets", "favicon_io"];
-const STATIC_FILES = ["robots.txt", "sitemap.xml", "favicon.svg"];
-
-function copyRecursive(src: string, dest: string) {
-  if (!fs.existsSync(src)) return;
-  const stat = fs.statSync(src);
-  if (stat.isDirectory()) {
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src)) {
-      copyRecursive(path.join(src, entry), path.join(dest, entry));
-    }
-  } else {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-  }
-}
-
-function classResourcesStaticPlugin(): Plugin {
+function classResourcesBuildPlugin(): Plugin {
   const root = process.cwd();
+  const basePrefix = configManifest.base.replace(/\/+$/, "");
+
   return {
-    name: "class-resources-static",
+    name: "class-resources-build",
+    buildStart() {
+      generateResourceIndices(root, configManifest);
+    },
     configureServer(server) {
+      generateResourceIndices(root, configManifest);
       server.middlewares.use((req, res, next) => {
         const urlPath = (req.url || "").split("?")[0];
-        const cleanPath = urlPath.replace(/^\/ClassResources/, "");
+        const cleanPath =
+          basePrefix && urlPath.startsWith(basePrefix)
+            ? urlPath.slice(basePrefix.length)
+            : urlPath;
+
         const matched =
-          STATIC_DIRS.some((d) => cleanPath.startsWith(`/${d}/`)) ||
-          STATIC_FILES.some((f) => cleanPath === `/${f}`);
+          configManifest.staticDirs.some((d) => cleanPath.startsWith(`/${d}/`)) ||
+          configManifest.staticFiles.some((f) => cleanPath === `/${f}`);
+
         if (matched) {
           const filePath = path.join(root, decodeURIComponent(cleanPath));
           if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
@@ -49,8 +50,10 @@ function classResourcesStaticPlugin(): Plugin {
               ".webmanifest": "application/manifest+json",
               ".xml": "application/xml",
               ".txt": "text/plain",
-              ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-              ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              ".pptx":
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+              ".docx":
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             };
             res.setHeader("Content-Type", mimeTypes[ext] || "application/octet-stream");
             fs.createReadStream(filePath).pipe(res);
@@ -62,19 +65,18 @@ function classResourcesStaticPlugin(): Plugin {
     },
     closeBundle() {
       const dist = path.join(root, "dist");
-      for (const dir of STATIC_DIRS) {
+      for (const dir of configManifest.staticDirs) {
         copyRecursive(path.join(root, dir), path.join(dist, dir));
       }
-      for (const file of STATIC_FILES) {
+      for (const file of configManifest.staticFiles) {
         const src = path.join(root, file);
         if (fs.existsSync(src)) {
           fs.copyFileSync(src, path.join(dist, file));
         }
       }
-      // GitHub Pages SPA fallback + legacy .html routes
       const indexHtml = path.join(dist, "index.html");
       if (fs.existsSync(indexHtml)) {
-        for (const alias of ["404.html", "about.html", "changelog.html", "terms.html"]) {
+        for (const alias of configManifest.routeAliases) {
           fs.copyFileSync(indexHtml, path.join(dist, alias));
         }
       }
@@ -83,8 +85,8 @@ function classResourcesStaticPlugin(): Plugin {
 }
 
 export default defineConfig({
-  base: "/ClassResources/",
-  plugins: [react(), tailwindcss(), classResourcesStaticPlugin()],
+  base: configManifest.base,
+  plugins: [react(), tailwindcss(), classResourcesBuildPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

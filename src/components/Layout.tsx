@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GITHUB_REPO_URL } from "@/lib/resources";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -110,7 +111,7 @@ export function Layout({
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" asChild className="size-8">
                   <a
-                    href="https://github.com/ShadowAmitendu/ClassResources"
+                    href={GITHUB_REPO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open GitHub repository"

@@ -40,21 +40,14 @@ import {
 } from "@/components/ui/tooltip";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
 import { NoticeBanner } from "@/components/NoticeBanner";
-import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
 import {
-  CATEGORIES,
   PROGRAMS,
   SEMESTERS,
-  downloadSelectedZip,
-  flattenFiles,
-  resolveAssetUrl,
+  downloadResourcesZip,
+  loadSemesterIndex,
 } from "@/lib/resources";
-import type {
-  ProgramId,
-  ResourceFile,
-  SemesterData,
-  SemesterId,
-} from "@/types/resources";
+import { useTreeExplorer } from "@/lib/tree-explorer";
+import type { ProgramId, SemesterData, SemesterId } from "@/types/resources";
 
 export function HomePage() {
   const [program, setProgram] = React.useState<ProgramId>("bca");
@@ -63,39 +56,20 @@ export function HomePage() {
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<boolean>(false);
   const [searchQuery, setSearchQuery] = React.useState<string>("");
-  const [selectedPaths, setSelectedPaths] = React.useState<Set<string>>(
-    () => new Set()
-  );
   const [zippingSelected, setZippingSelected] = React.useState<boolean>(false);
-  const [expandAllSignal, setExpandAllSignal] = React.useState({
-    open: false,
-    version: 0,
-  });
+
+  const explorer = useTreeExplorer(data, searchQuery);
 
   React.useEffect(() => {
     let active = true;
     setLoading(true);
     setError(false);
     setSearchQuery("");
-    setSelectedPaths(new Set());
-    setExpandAllSignal({ open: false, version: 0 });
+    explorer.resetExplorer();
 
-    fetch(`${resolveAssetUrl(`${program}/data/${semester}.json`)}?t=${Date.now()}`)
-      .then((res) => {
-        if (res.status === 404) {
-          return {
-            syllabus: [],
-            notes: [],
-            assignments: [],
-            "question-papers": [],
-          } as SemesterData;
-        }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<SemesterData>;
-      })
+    loadSemesterIndex(program, semester)
       .then((json) => {
-        if (!active) return;
-        setData(json);
+        if (active) setData(json);
       })
       .catch((err) => {
         console.error(err);
@@ -108,39 +82,18 @@ export function HomePage() {
     return () => {
       active = false;
     };
-  }, [program, semester]);
-
-  const handleToggleFiles = React.useCallback(
-    (paths: string[], select: boolean) => {
-      setSelectedPaths((prev) => {
-        const next = new Set(prev);
-        for (const p of paths) {
-          if (select) next.add(p);
-          else next.delete(p);
-        }
-        return next;
-      });
-    },
-    []
-  );
-
-  const allSemesterFiles = React.useMemo(() => {
-    if (!data) return [] as ResourceFile[];
-    return CATEGORIES.flatMap((cat) => flattenFiles(data[cat.id] || []));
-  }, [data]);
-
-  const totalFiles = allSemesterFiles.length;
+  }, [program, semester, explorer.resetExplorer]);
 
   const handleDownloadSelected = async () => {
-    if (zippingSelected || selectedPaths.size === 0) return;
-    const filesToDownload = allSemesterFiles.filter((f) =>
-      selectedPaths.has(f.path)
+    if (zippingSelected || explorer.selectedPaths.size === 0) return;
+    const filesToDownload = explorer.allFiles.filter((f) =>
+      explorer.selectedPaths.has(f.path)
     );
     if (!filesToDownload.length) return;
 
     setZippingSelected(true);
     try {
-      const ok = await downloadSelectedZip(
+      const ok = await downloadResourcesZip(
         `selected_${program}_${semester}_sem.zip`,
         filesToDownload
       );
@@ -183,7 +136,6 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Program Switcher (BCA / BBA) */}
             <Tabs
               value={program}
               onValueChange={(val) => setProgram(val as ProgramId)}
@@ -201,7 +153,6 @@ export function HomePage() {
               </TabsList>
             </Tabs>
 
-            {/* Mobile Semester Select */}
             <div className="md:hidden flex-1 min-w-[160px]">
               <Select
                 value={semester}
@@ -220,7 +171,6 @@ export function HomePage() {
               </Select>
             </div>
 
-            {/* Desktop Semester Tabs */}
             <div className="hidden md:block">
               <Tabs
                 value={semester}
@@ -302,20 +252,15 @@ export function HomePage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() =>
-                    setExpandAllSignal((prev) => ({
-                      open: !prev.open,
-                      version: prev.version + 1,
-                    }))
-                  }
+                  onClick={explorer.toggleExpandAll}
                   aria-label={
-                    expandAllSignal.open
+                    explorer.allExpanded
                       ? "Collapse all folders"
                       : "Expand all folders"
                   }
                   className="size-9 shrink-0"
                 >
-                  {expandAllSignal.open ? (
+                  {explorer.allExpanded ? (
                     <ChevronsDownUp className="size-4" />
                   ) : (
                     <ChevronsUpDown className="size-4" />
@@ -323,7 +268,7 @@ export function HomePage() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                {expandAllSignal.open
+                {explorer.allExpanded
                   ? "Collapse all folders"
                   : "Expand all folders"}
               </TooltipContent>
@@ -333,7 +278,7 @@ export function HomePage() {
 
         {/* Selection Action Bar */}
         <AnimatePresence>
-          {selectedPaths.size > 0 && (
+          {explorer.selectedPaths.size > 0 && (
             <motion.div
               initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -342,16 +287,16 @@ export function HomePage() {
               className="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-md"
             >
               <div className="flex items-center gap-2 text-sm">
-                <Badge variant="default">{selectedPaths.size}</Badge>
+                <Badge variant="default">{explorer.selectedPaths.size}</Badge>
                 <span className="font-medium">
-                  file{selectedPaths.size === 1 ? "" : "s"} selected
+                  file{explorer.selectedPaths.size === 1 ? "" : "s"} selected
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setSelectedPaths(new Set())}
+                  onClick={explorer.clearSelection}
                   className="h-8 text-xs"
                 >
                   <X className="size-3.5" />
@@ -389,45 +334,33 @@ export function HomePage() {
             <AlertTriangle className="size-5" />
             <AlertTitle className="text-base">Error loading files</AlertTitle>
             <AlertDescription className="mt-1">
-              Make sure you ran <code>generate.py</code> before building.
+              Unable to load semester index for {program.toUpperCase()} {semester}.
             </AlertDescription>
           </Alert>
-        ) : program === "bba" && totalFiles === 0 ? (
-          <div className="space-y-4">
-            <NoticeBanner
-              program={program}
-              semester={semester}
-              totalFiles={totalFiles}
-            />
-            <ResourceSubmissionForm
-              defaultProgram="bba"
-              defaultSemester={semester}
-            />
-          </div>
         ) : (
           <>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${program}-${semester}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-              >
-                <TreeExplorerView
-                  semester={semester}
-                  data={data}
-                  searchQuery={searchQuery}
-                  expandAllSignal={expandAllSignal}
-                  selectedPaths={selectedPaths}
-                  onToggleFiles={handleToggleFiles}
-                />
-              </motion.div>
-            </AnimatePresence>
+            {explorer.totalFiles > 0 && (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${program}-${semester}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <TreeExplorerView
+                    semester={semester}
+                    categories={explorer.categories}
+                    onToggleFolder={explorer.toggleFolder}
+                    onToggleFiles={explorer.toggleFiles}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            )}
             <NoticeBanner
               program={program}
               semester={semester}
-              totalFiles={totalFiles}
+              totalFiles={explorer.totalFiles}
             />
           </>
         )}

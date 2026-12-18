@@ -19,7 +19,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { PROGRAMS, SEMESTERS } from "@/lib/resources";
+import {
+  BLANK_SUBMISSION_ISSUE_URL,
+  CATEGORIES,
+  PROGRAMS,
+  SEMESTERS,
+  buildSubmissionIssueUrl,
+} from "@/lib/resources";
 import type { ProgramId, SemesterId } from "@/types/resources";
 
 interface ResourceSubmissionFormProps {
@@ -27,13 +33,7 @@ interface ResourceSubmissionFormProps {
   defaultSemester?: SemesterId;
 }
 
-const SUBMISSION_CATEGORIES = [
-  "Syllabus",
-  "Lecture notes",
-  "Assignments",
-  "Question papers",
-  "Other",
-];
+const SUBMISSION_CATEGORIES = [...CATEGORIES.map((c) => c.title), "Other"];
 
 export function ResourceSubmissionForm({
   defaultProgram = "bba",
@@ -45,14 +45,6 @@ export function ResourceSubmissionForm({
   const [subject, setSubject] = React.useState<string>("");
   const [details, setDetails] = React.useState<string>("");
 
-  React.useEffect(() => {
-    setProgram(defaultProgram);
-  }, [defaultProgram]);
-
-  React.useEffect(() => {
-    setSemester(defaultSemester);
-  }, [defaultSemester]);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanSubject = subject.trim();
@@ -62,17 +54,14 @@ export function ResourceSubmissionForm({
       return;
     }
 
-    const params = new URLSearchParams({
-      template: "resource-submission.yml",
-      title: `[Resource] [${program.toUpperCase()} ${semester}] ${cleanSubject}`,
-      program: program.toUpperCase(),
+    const issueUrl = buildSubmissionIssueUrl({
+      program,
       semester,
       category,
       subject: cleanSubject,
-      resources: cleanDetails,
+      details: cleanDetails,
     });
 
-    const issueUrl = `https://github.com/ShadowAmitendu/ClassResources/issues/new?${params.toString()}`;
     window.open(issueUrl, "_blank", "noopener,noreferrer");
     toast.success("Opened pre-filled GitHub issue form");
   };
@@ -80,7 +69,9 @@ export function ResourceSubmissionForm({
   return (
     <Card>
       <CardHeader className="pb-4">
-        <CardTitle className="text-base">Submit {program.toUpperCase()} Resources</CardTitle>
+        <CardTitle className="text-base">
+          Submit {program.toUpperCase()} Resources
+        </CardTitle>
         <CardDescription>
           Fill out this form to generate a pre-filled GitHub Issue. You can paste file links or attach PDFs directly on GitHub.
         </CardDescription>
@@ -177,7 +168,7 @@ export function ResourceSubmissionForm({
 
             <Button variant="ghost" size="sm" asChild>
               <a
-                href="https://github.com/ShadowAmitendu/ClassResources/issues/new?template=resource-submission.yml"
+                href={BLANK_SUBMISSION_ISSUE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="gap-1.5 text-xs text-muted-foreground"

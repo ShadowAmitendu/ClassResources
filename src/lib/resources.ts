@@ -14,40 +14,73 @@ import {
   HelpCircle,
   type LucideIcon,
 } from "lucide-react";
+import manifest from "../../resources.manifest.json";
 import type {
   CategoryId,
   ProgramId,
   ResourceFile,
   ResourceNode,
+  SemesterData,
   SemesterId,
 } from "@/types/resources";
 
-export const PROGRAMS: { id: ProgramId; label: string; fullName: string }[] = [
-  { id: "bca", label: "BCA", fullName: "Bachelor of Computer Applications" },
-  { id: "bba", label: "BBA", fullName: "Bachelor of Business Administration" },
-];
+export const GITHUB_REPO_URL = manifest.githubRepoUrl;
+export const BLANK_SUBMISSION_ISSUE_URL = `${GITHUB_REPO_URL}/issues/new?template=resource-submission.yml`;
 
-export const SEMESTERS: { id: SemesterId; label: string; short: string }[] = [
-  { id: "1st", label: "1ST SEMESTER", short: "1st" },
-  { id: "2nd", label: "2ND SEMESTER", short: "2nd" },
-  { id: "3rd", label: "3RD SEMESTER", short: "3rd" },
-  { id: "4th", label: "4TH SEMESTER", short: "4th" },
-  { id: "5th", label: "5TH SEMESTER", short: "5th" },
-  { id: "6th", label: "6TH SEMESTER", short: "6th" },
-  { id: "7th", label: "7TH SEMESTER", short: "7th" },
-  { id: "8th", label: "8TH SEMESTER", short: "8th" },
-];
+export const PROGRAMS = manifest.programs as {
+  id: ProgramId;
+  label: string;
+  fullName: string;
+}[];
+
+export const SEMESTERS = manifest.semesters as {
+  id: SemesterId;
+  label: string;
+  short: string;
+}[];
+
+const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
+  syllabus: BookOpen,
+  notes: NotebookText,
+  assignments: ClipboardList,
+  "question-papers": HelpCircle,
+};
 
 export const CATEGORIES: {
   id: CategoryId;
   title: string;
   icon: LucideIcon;
-}[] = [
-  { id: "syllabus", title: "Syllabus", icon: BookOpen },
-  { id: "notes", title: "Lecture notes", icon: NotebookText },
-  { id: "assignments", title: "Assignments", icon: ClipboardList },
-  { id: "question-papers", title: "Question papers", icon: HelpCircle },
-];
+}[] = (manifest.categories as { id: CategoryId; title: string }[]).map((c) => ({
+  ...c,
+  icon: CATEGORY_ICONS[c.id],
+}));
+
+export interface SubmissionIssueParams {
+  program: ProgramId;
+  semester: SemesterId;
+  category: string;
+  subject: string;
+  details: string;
+}
+
+export function buildSubmissionIssueUrl({
+  program,
+  semester,
+  category,
+  subject,
+  details,
+}: SubmissionIssueParams): string {
+  const params = new URLSearchParams({
+    template: "resource-submission.yml",
+    title: `[Resource] [${program.toUpperCase()} ${semester}] ${subject}`,
+    program: program.toUpperCase(),
+    semester,
+    category,
+    subject,
+    resources: details,
+  });
+  return `${GITHUB_REPO_URL}/issues/new?${params.toString()}`;
+}
 
 export function flattenFiles(items: ResourceNode[]): ResourceFile[] {
   return items.flatMap((item) =>
@@ -60,12 +93,103 @@ export function flattenFiles(items: ResourceNode[]): ResourceFile[] {
 }
 
 export function resolveAssetUrl(relativePath: string): string {
-  const base = import.meta.env.BASE_URL || "/";
+  const base = import.meta.env.BASE_URL || manifest.base || "/";
   const normalizedBase = base.endsWith("/") ? base : `${base}/`;
   const cleanRel = relativePath.startsWith("/")
     ? relativePath.slice(1)
     : relativePath;
   return `${normalizedBase}${cleanRel}`;
+}
+
+export interface FetchAdapter {
+  (url: string): Promise<Response>;
+}
+
+export interface SaveArchiveAdapter {
+  (blob: Blob, filename: string): void;
+}
+
+const defaultFetchAdapter: FetchAdapter = (url) => fetch(url);
+const defaultSaveAdapter: SaveArchiveAdapter = (blob, filename) =>
+  saveAs(blob, filename);
+
+export function emptySemesterData(): SemesterData {
+  return {
+    syllabus: [],
+    notes: [],
+    assignments: [],
+    "question-papers": [],
+  };
+}
+
+export async function loadSemesterIndex(
+  program: ProgramId,
+  semester: SemesterId,
+  fetchAdapter: FetchAdapter = defaultFetchAdapter
+): Promise<SemesterData> {
+  const url = `${resolveAssetUrl(`${program}/data/${semester}.json`)}?t=${Date.now()}`;
+  const res = await fetchAdapter(url);
+  if (res.status === 404) {
+    return emptySemesterData();
+  }
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return (await res.json()) as SemesterData;
+}
+
+export function extractArchivePath(file: ResourceFile): string {
+  const parts = file.path.split("/");
+  const semIdx = parts.indexOf("semesters");
+  return semIdx >= 0 ? parts.slice(semIdx + 2).join("/") : file.name;
+}
+
+export async function downloadResourcesZip(
+  zipName: string,
+  files: ResourceFile[],
+  adapters: {
+    fetchResource?: FetchAdapter;
+    saveArchive?: SaveArchiveAdapter;
+  } = {}
+): Promise<boolean> {
+  if (!files.length) return false;
+
+  const fetchResource = adapters.fetchResource ?? defaultFetchAdapter;
+  const saveArchive = adapters.saveArchive ?? defaultSaveAdapter;
+
+  const zip = new JSZip();
+  await Promise.all(
+    files.map(async (f) => {
+      try {
+        const res = await fetchResource(resolveAssetUrl(f.path));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        zip.file(extractArchivePath(f) || f.name, blob);
+      } catch (err) {
+        console.error("Skipped:", f.name, err);
+      }
+    })
+  );
+
+  const content = await zip.generateAsync({ type: "blob" });
+  saveArchive(content, zipName);
+  return true;
+}
+
+export async function downloadCategoryZip(
+  categoryId: CategoryId,
+  semester: SemesterId,
+  nodes: ResourceNode[],
+  adapters?: {
+    fetchResource?: FetchAdapter;
+    saveArchive?: SaveArchiveAdapter;
+  }
+): Promise<boolean> {
+  return downloadResourcesZip(
+    `${categoryId}_${semester}_sem.zip`,
+    flattenFiles(nodes),
+    adapters
+  );
 }
 
 export interface FileTypeMeta {
@@ -142,42 +266,4 @@ export function getFileMeta(filename: string): FileTypeMeta {
     badgeClass: "bg-muted text-muted-foreground border-border",
     ext: label,
   };
-}
-
-export async function downloadSelectedZip(
-  zipName: string,
-  files: ResourceFile[]
-): Promise<boolean> {
-  if (!files.length) return false;
-
-  const zip = new JSZip();
-  await Promise.all(
-    files.map(async (f) => {
-      try {
-        const res = await fetch(resolveAssetUrl(f.path));
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
-        const parts = f.path.split("/");
-        const semIdx = parts.indexOf("semesters");
-        const archivePath =
-          semIdx >= 0 ? parts.slice(semIdx + 2).join("/") : f.name;
-        zip.file(archivePath || f.name, blob);
-      } catch (err) {
-        console.error("Skipped:", f.name, err);
-      }
-    })
-  );
-
-  const content = await zip.generateAsync({ type: "blob" });
-  saveAs(content, zipName);
-  return true;
-}
-
-export async function downloadCategoryZip(
-  categoryId: CategoryId,
-  semester: SemesterId,
-  nodes: ResourceNode[]
-): Promise<boolean> {
-  const files = flattenFiles(nodes);
-  return downloadSelectedZip(`${categoryId}_${semester}_sem.zip`, files);
 }

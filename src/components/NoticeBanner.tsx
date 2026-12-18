@@ -3,6 +3,8 @@ import { Bell, CalendarOff, Clock, Hammer, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
+import { BLANK_SUBMISSION_ISSUE_URL } from "@/lib/resources";
 import type { ProgramId, SemesterId } from "@/types/resources";
 
 interface NoticeBannerProps {
@@ -18,31 +20,39 @@ export function NoticeBanner({
 }: NoticeBannerProps) {
   if (program === "bba" && totalFiles === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
-      >
-        <Alert variant="info" className="p-5">
-          <Clock className="size-5" />
-          <div className="col-start-2 flex flex-wrap items-center gap-2">
-            <AlertTitle className="text-base">
-              BBA Resources Coming Soon
-            </AlertTitle>
-            <Badge variant="secondary" className="text-[11px]">
-              Coming soon
-            </Badge>
-          </div>
-          <AlertDescription className="mt-1.5 space-y-3">
-            <p>
-              No BBA study materials have been added for {semester.toUpperCase()}{" "}
-              SEMESTER yet. Use the form below to submit BBA syllabus copies,
-              lecture notes, assignments, or past question papers via GitHub
-              Issue.
-            </p>
-          </AlertDescription>
-        </Alert>
-      </motion.div>
+      <div className="space-y-4">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          <Alert variant="info" className="p-5">
+            <Clock className="size-5" />
+            <div className="col-start-2 flex flex-wrap items-center gap-2">
+              <AlertTitle className="text-base">
+                BBA Resources Coming Soon
+              </AlertTitle>
+              <Badge variant="secondary" className="text-[11px]">
+                Coming soon
+              </Badge>
+            </div>
+            <AlertDescription className="mt-1.5 space-y-3">
+              <p>
+                No BBA study materials have been added for {semester.toUpperCase()}{" "}
+                SEMESTER yet. Use the form below to submit BBA syllabus copies,
+                lecture notes, assignments, or past question papers via GitHub
+                Issue.
+              </p>
+            </AlertDescription>
+          </Alert>
+        </motion.div>
+
+        <ResourceSubmissionForm
+          key={`${program}-${semester}`}
+          defaultProgram={program}
+          defaultSemester={semester}
+        />
+      </div>
     );
   }
 
@@ -68,7 +78,7 @@ export function NoticeBanner({
             <div>
               <Button variant="outline" size="sm" asChild className="rounded-full">
                 <a
-                  href="https://github.com/ShadowAmitendu/ClassResources/issues/new?template=resource-submission.yml"
+                  href={BLANK_SUBMISSION_ISSUE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -103,7 +113,7 @@ export function NoticeBanner({
             <div>
               <Button variant="outline" size="sm" asChild className="rounded-full">
                 <a
-                  href="https://github.com/ShadowAmitendu/ClassResources/issues/new?template=resource-submission.yml"
+                  href={BLANK_SUBMISSION_ISSUE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

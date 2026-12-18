@@ -10,102 +10,45 @@ import {
   FileTreeFolder,
 } from "@/components/ui/file-tree";
 import {
-  CATEGORIES,
-  downloadCategoryZip,
-  flattenFiles,
+  downloadResourcesZip,
   getFileMeta,
   resolveAssetUrl,
 } from "@/lib/resources";
-import type {
-  CategoryId,
-  ResourceNode,
-  SemesterData,
-  SemesterId,
-} from "@/types/resources";
+import type { ProjectedCategory, ProjectedNode } from "@/lib/tree-explorer";
+import type { CategoryId, ResourceFile, SemesterId } from "@/types/resources";
 import { cn } from "@/lib/utils";
 
 interface TreeExplorerViewProps {
   semester: SemesterId;
-  data: SemesterData;
-  searchQuery: string;
-  expandAllSignal: { open: boolean; version: number };
-  selectedPaths: Set<string>;
+  categories: ProjectedCategory[];
+  onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
-}
-
-function nodeMatches(node: ResourceNode, query: string): boolean {
-  if (!query) return true;
-  if (node.type === "file") {
-    return node.name.toLowerCase().includes(query);
-  }
-  return (
-    node.name.toLowerCase().includes(query) ||
-    node.children.some((child) => nodeMatches(child, query))
-  );
-}
-
-function getCheckState(
-  nodes: ResourceNode[],
-  selectedPaths: Set<string>
-): boolean | "indeterminate" {
-  const files = flattenFiles(nodes);
-  if (files.length === 0) return false;
-  const count = files.filter((f) => selectedPaths.has(f.path)).length;
-  if (count === 0) return false;
-  if (count === files.length) return true;
-  return "indeterminate";
 }
 
 interface TreeNodeProps {
-  node: ResourceNode;
-  query: string;
-  expandAllSignal: { open: boolean; version: number };
-  selectedPaths: Set<string>;
+  node: ProjectedNode;
+  onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
 }
 
-function TreeNode({
-  node,
-  query,
-  expandAllSignal,
-  selectedPaths,
-  onToggleFiles,
-}: TreeNodeProps) {
-  const [open, setOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    if (expandAllSignal.version > 0) {
-      setOpen(expandAllSignal.open);
-    }
-  }, [expandAllSignal]);
-
-  React.useEffect(() => {
-    if (query && node.type === "dir") {
-      const hasMatch = node.children.some((c) => nodeMatches(c, query));
-      if (hasMatch) setOpen(true);
-    }
-  }, [query, node]);
-
-  if (!nodeMatches(node, query)) return null;
-
+function TreeNode({ node, onToggleFolder, onToggleFiles }: TreeNodeProps) {
   if (node.type === "file") {
-    const meta = getFileMeta(node.name);
+    const meta = getFileMeta(node.file.name);
     const FileIcon = meta.Icon;
-    const isSelected = selectedPaths.has(node.path);
     return (
       <FileTreeFile
-        name={node.name}
-        href={resolveAssetUrl(node.url)}
+        name={node.file.name}
+        href={resolveAssetUrl(node.file.url)}
         target="_blank"
         rel="noopener noreferrer"
-        title={node.name}
+        title={node.file.name}
         checkbox={
           <Checkbox
-            checked={isSelected}
+            checked={node.selected}
             onCheckedChange={(checked) =>
-              onToggleFiles([node.path], Boolean(checked))
+              onToggleFiles([node.file.path], Boolean(checked))
             }
-            aria-label={`Select ${node.name}`}
+            aria-label={`Select ${node.file.name}`}
           />
         }
         icon={<FileIcon className={cn("size-4 shrink-0", meta.colorClass)} />}
@@ -124,24 +67,17 @@ function TreeNode({
     );
   }
 
-  const nestedFiles = flattenFiles(node.children);
-  const fileCount = nestedFiles.length;
-  const checkState = getCheckState(node.children, selectedPaths);
-
   return (
     <FileTreeFolder
       name={node.name}
-      open={open}
-      onOpenChange={setOpen}
+      open={node.open}
+      onToggle={() => onToggleFolder(node.path)}
       checkbox={
-        fileCount > 0 ? (
+        node.fileCount > 0 ? (
           <Checkbox
-            checked={checkState}
+            checked={node.checkState}
             onCheckedChange={(checked) =>
-              onToggleFiles(
-                nestedFiles.map((f) => f.path),
-                checked === true
-              )
+              onToggleFiles(node.nestedFilePaths, checked === true)
             }
             aria-label={`Select all files in ${node.name}`}
           />
@@ -149,17 +85,15 @@ function TreeNode({
       }
       badge={
         <span className="text-xs text-muted-foreground font-normal tabular-nums">
-          {fileCount}
+          {node.fileCount}
         </span>
       }
     >
       {node.children.map((child) => (
         <TreeNode
-          key={child.path || child.name}
+          key={child.type === "file" ? child.file.path : child.path}
           node={child}
-          query={query}
-          expandAllSignal={expandAllSignal}
-          selectedPaths={selectedPaths}
+          onToggleFolder={onToggleFolder}
           onToggleFiles={onToggleFiles}
         />
       ))}
@@ -169,25 +103,25 @@ function TreeNode({
 
 export function TreeExplorerView({
   semester,
-  data,
-  searchQuery,
-  expandAllSignal,
-  selectedPaths,
+  categories,
+  onToggleFolder,
   onToggleFiles,
 }: TreeExplorerViewProps) {
   const [downloadingId, setDownloadingId] = React.useState<CategoryId | null>(
     null
   );
-  const query = searchQuery.trim().toLowerCase();
 
   const handleDownloadAll = async (
     categoryId: CategoryId,
-    items: ResourceNode[]
+    files: ResourceFile[]
   ) => {
     if (downloadingId) return;
     setDownloadingId(categoryId);
     try {
-      const ok = await downloadCategoryZip(categoryId, semester, items);
+      const ok = await downloadResourcesZip(
+        `${categoryId}_${semester}_sem.zip`,
+        files
+      );
       if (ok) {
         toast.success("Download ready");
       } else {
@@ -203,19 +137,10 @@ export function TreeExplorerView({
 
   return (
     <div className="space-y-4">
-      {CATEGORIES.map((cat) => {
-        const items = data[cat.id] || [];
-        const allFiles = flattenFiles(items);
-        const totalCount = allFiles.length;
-        const visibleItems = query
-          ? items.filter((item) => nodeMatches(item, query))
-          : items;
-
-        if (query && visibleItems.length === 0) return null;
-
+      {categories.map((cat) => {
+        const totalCount = cat.allFiles.length;
         const CatIcon = cat.icon;
         const isZipping = downloadingId === cat.id;
-        const catCheckState = getCheckState(items, selectedPaths);
 
         return (
           <div key={cat.id} className="rounded-lg border bg-card overflow-hidden">
@@ -223,12 +148,9 @@ export function TreeExplorerView({
               <div className="flex items-center gap-2.5 min-w-0">
                 {totalCount > 0 && (
                   <Checkbox
-                    checked={catCheckState}
+                    checked={cat.checkState}
                     onCheckedChange={(checked) =>
-                      onToggleFiles(
-                        allFiles.map((f) => f.path),
-                        checked === true
-                      )
+                      onToggleFiles(cat.allFilePaths, checked === true)
                     }
                     aria-label={`Select all files in ${cat.title}`}
                   />
@@ -245,7 +167,7 @@ export function TreeExplorerView({
                   size="sm"
                   variant="outline"
                   disabled={isZipping}
-                  onClick={() => handleDownloadAll(cat.id, items)}
+                  onClick={() => handleDownloadAll(cat.id, cat.allFiles)}
                   className="h-7 px-2.5 text-xs shrink-0"
                 >
                   {isZipping ? (
@@ -265,16 +187,14 @@ export function TreeExplorerView({
               )}
             </div>
 
-            {visibleItems.length > 0 && (
+            {cat.visibleNodes.length > 0 && (
               <div className="p-2 sm:p-3">
                 <FileTree>
-                  {visibleItems.map((node) => (
+                  {cat.visibleNodes.map((node) => (
                     <TreeNode
-                      key={node.path || node.name}
+                      key={node.type === "file" ? node.file.path : node.path}
                       node={node}
-                      query={query}
-                      expandAllSignal={expandAllSignal}
-                      selectedPaths={selectedPaths}
+                      onToggleFolder={onToggleFolder}
                       onToggleFiles={onToggleFiles}
                     />
                   ))}

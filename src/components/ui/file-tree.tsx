@@ -24,9 +24,8 @@ interface FileTreeFolderProps {
   name: string;
   checkbox?: React.ReactNode;
   badge?: React.ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  open: boolean;
+  onToggle: () => void;
   children: React.ReactNode;
   className?: string;
 }
@@ -35,25 +34,15 @@ export function FileTreeFolder({
   name,
   checkbox,
   badge,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
+  open,
+  onToggle,
   children,
   className,
 }: FileTreeFolderProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolledOpen;
-
-  const handleOpenChange = (next: boolean) => {
-    if (!isControlled) setUncontrolledOpen(next);
-    onOpenChange?.(next);
-  };
-
   return (
     <Collapsible
       open={open}
-      onOpenChange={handleOpenChange}
+      onOpenChange={() => onToggle()}
       className={cn("flex flex-col", className)}
     >
       <div className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/80">
