@@ -5,7 +5,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
-  Home,
   Loader2,
   Search,
   X,
@@ -13,16 +12,8 @@ import {
 import { Layout } from "@/components/Layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -149,89 +140,56 @@ export function HomePage() {
 
         <Separator />
 
-        {/* Toolbar: Breadcrumbs + Search + Expand All */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <ScrollArea className="flex-1 min-w-0 rounded-lg border bg-muted/30">
-            <div className="flex items-center gap-2 px-3 py-1.5">
-              <Breadcrumb className="min-w-0">
-                <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
-                  <BreadcrumbItem className="shrink-0">
-                    <BreadcrumbPage className="inline-flex items-center gap-1.5">
-                      <Home className="size-3.5 shrink-0" fill="currentColor" fillOpacity={0.2} />
-                      <span>{program.toUpperCase()}</span>
-                    </BreadcrumbPage>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem className="shrink-0">
-                    <BreadcrumbPage>{semester.toUpperCase()} SEMESTER</BreadcrumbPage>
-                  </BreadcrumbItem>
-
-                  {searchQuery.trim() && (
-                    <>
-                      <BreadcrumbSeparator />
-                      <BreadcrumbItem className="min-w-0">
-                        <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
-                          Search: &ldquo;{searchQuery.trim()}&rdquo;
-                        </BreadcrumbPage>
-                      </BreadcrumbItem>
-                    </>
-                  )}
-                </BreadcrumbList>
-              </Breadcrumb>
-            </div>
-            <ScrollBar orientation="horizontal" />
-          </ScrollArea>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-              <Input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter files..."
-                aria-label="Search resources"
-                className="h-9 pl-8 pr-8"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={explorer.toggleExpandAll}
-                  aria-label={
-                    explorer.allExpanded
-                      ? "Collapse all folders"
-                      : "Expand all folders"
-                  }
-                  className="size-9 shrink-0"
-                >
-                  {explorer.allExpanded ? (
-                    <ChevronsDownUp className="size-4" />
-                  ) : (
-                    <ChevronsUpDown className="size-4" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {explorer.allExpanded
-                  ? "Collapse all folders"
-                  : "Expand all folders"}
-              </TooltipContent>
-            </Tooltip>
+        {/* Toolbar: Search + Expand All */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter files..."
+              aria-label="Search resources"
+              className="h-9 pl-8 pr-8"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={explorer.toggleExpandAll}
+                aria-label={
+                  explorer.allExpanded
+                    ? "Collapse all folders"
+                    : "Expand all folders"
+                }
+                className="size-9 shrink-0"
+              >
+                {explorer.allExpanded ? (
+                  <ChevronsDownUp className="size-4" />
+                ) : (
+                  <ChevronsUpDown className="size-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {explorer.allExpanded
+                ? "Collapse all folders"
+                : "Expand all folders"}
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Selection Action Bar */}
