@@ -1,5 +1,4 @@
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,24 +69,13 @@ export function ThemeToggle() {
           size="icon"
           onClick={handleToggle}
           aria-label="Toggle theme"
-          className="size-8 overflow-hidden"
+          className="size-8"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={isDark ? "sun" : "moon"}
-              initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 320, damping: 22 }}
-              className="inline-flex items-center justify-center"
-            >
-              {isDark ? (
-                <Sun className="size-4" fill="currentColor" fillOpacity={0.22} />
-              ) : (
-                <Moon className="size-4" fill="currentColor" fillOpacity={0.22} />
-              )}
-            </motion.span>
-          </AnimatePresence>
+          {isDark ? (
+            <Sun className="size-4" fill="currentColor" fillOpacity={0.22} />
+          ) : (
+            <Moon className="size-4" fill="currentColor" fillOpacity={0.22} />
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent>

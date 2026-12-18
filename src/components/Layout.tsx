@@ -77,14 +77,7 @@ export function Layout({
                 to="/"
                 className="group flex items-center gap-2 font-semibold tracking-tight text-sm sm:text-base truncate"
               >
-                <motion.span
-                  whileHover={{ rotate: -8, scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 350, damping: 18 }}
-                  className="inline-flex shrink-0"
-                >
-                  <BookMarked className="size-4.5 text-primary" fill="currentColor" fillOpacity={0.2} />
-                </motion.span>
+                <BookMarked className="size-4.5 shrink-0 text-primary" fill="currentColor" fillOpacity={0.2} />
                 <span className="truncate">{title}</span>
               </Link>
             </div>
@@ -130,14 +123,7 @@ export function Layout({
                     rel="noopener noreferrer"
                     aria-label="Open GitHub repository"
                   >
-                    <motion.span
-                      whileHover={{ scale: 1.15, rotate: 6 }}
-                      whileTap={{ scale: 0.9 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                      className="inline-flex"
-                    >
-                      <Github className="size-4" fill="currentColor" />
-                    </motion.span>
+                    <Github className="size-4" fill="currentColor" />
                   </a>
                 </Button>
               </TooltipTrigger>
