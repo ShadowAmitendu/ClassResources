@@ -148,29 +148,31 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Tabs
-              value={program}
-              onValueChange={(val) => setProgram(val as ProgramId)}
-            >
-              <TabsList className="h-9">
-                {PROGRAMS.map((p) => (
-                  <TabsTrigger
-                    key={p.id}
-                    value={p.id}
-                    className="text-xs px-3.5 font-medium"
-                  >
-                    {p.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            {/* Program Dropdown (BCA / BBA) */}
+            <div className="w-32 sm:w-36">
+              <Select
+                value={program}
+                onValueChange={(val) => setProgram(val as ProgramId)}
+              >
+                <SelectTrigger aria-label="Select program" className="h-9 font-medium">
+                  <SelectValue placeholder="Program" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROGRAMS.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="md:hidden flex-1 min-w-[160px]">
               <Select
                 value={semester}
                 onValueChange={(val) => setSemester(val as SemesterId)}
               >
-                <SelectTrigger className="w-full h-9">
+                <SelectTrigger aria-label="Select semester" className="w-full h-9">
                   <SelectValue placeholder="Select semester" />
                 </SelectTrigger>
                 <SelectContent>
