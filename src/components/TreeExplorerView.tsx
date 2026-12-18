@@ -1,9 +1,26 @@
 import * as React from "react";
-import { Download, Inbox, Loader2 } from "lucide-react";
+import {
+  CheckSquare,
+  Copy,
+  Download,
+  ExternalLink,
+  Folder,
+  FolderOpen,
+  Inbox,
+  Loader2,
+  Square,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   FileTree,
   FileTreeFile,
@@ -26,86 +43,205 @@ interface TreeExplorerViewProps {
 }
 
 interface TreeNodeProps {
+  semester: SemesterId;
   node: ProjectedNode;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
 }
 
-function TreeNode({ node, onToggleFolder, onToggleFiles }: TreeNodeProps) {
+function collectNodeFiles(node: ProjectedNode): ResourceFile[] {
+  if (node.type === "file") return [node.file];
+  return node.children.flatMap(collectNodeFiles);
+}
+
+function TreeNode({
+  semester,
+  node,
+  onToggleFolder,
+  onToggleFiles,
+}: TreeNodeProps) {
   if (node.type === "file") {
     const meta = getFileMeta(node.file.name);
     const FileIcon = meta.Icon;
+    const fileUrl = resolveAssetUrl(node.file.url);
+
+    const handleCopyLink = async () => {
+      try {
+        const fullUrl = new URL(fileUrl, window.location.origin).toString();
+        await navigator.clipboard.writeText(fullUrl);
+        toast.success("Link copied to clipboard");
+      } catch {
+        toast.error("Could not copy link");
+      }
+    };
+
+    const handleDownloadSingle = () => {
+      const a = document.createElement("a");
+      a.href = fileUrl;
+      a.download = node.file.name;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.click();
+    };
+
     return (
-      <FileTreeFile
-        name={node.file.name}
-        href={resolveAssetUrl(node.file.url)}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={node.file.name}
-        checkbox={
-          <Checkbox
-            checked={node.selected}
-            onCheckedChange={(checked) =>
-              onToggleFiles([node.file.path], Boolean(checked))
-            }
-            aria-label={`Select ${node.file.name}`}
-          />
-        }
-        icon={
-          <FileIcon
-            className={cn("size-4 shrink-0", meta.colorClass)}
-            fill="currentColor"
-            fillOpacity={0.22}
-          />
-        }
-        rightSlot={
-          <span className="flex items-center gap-2 shrink-0">
-            <Badge
-              variant="outline"
-              className="text-[10px] px-1.5 py-0 hidden sm:inline-flex font-normal"
-            >
-              {meta.ext}
-            </Badge>
-            <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
-          </span>
-        }
-      />
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div>
+            <FileTreeFile
+              name={node.file.name}
+              href={fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={node.file.name}
+              checkbox={
+                <Checkbox
+                  checked={node.selected}
+                  onCheckedChange={(checked) =>
+                    onToggleFiles([node.file.path], Boolean(checked))
+                  }
+                  aria-label={`Select ${node.file.name}`}
+                />
+              }
+              icon={
+                <FileIcon
+                  className={cn("size-4 shrink-0", meta.colorClass)}
+                  fill="currentColor"
+                  fillOpacity={0.22}
+                />
+              }
+              rightSlot={
+                <span className="flex items-center gap-2 shrink-0">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] px-1.5 py-0 hidden sm:inline-flex font-normal"
+                  >
+                    {meta.ext}
+                  </Badge>
+                  <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
+                </span>
+              }
+            />
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem
+            onSelect={() => window.open(fileUrl, "_blank", "noopener,noreferrer")}
+          >
+            <ExternalLink className="size-4 text-muted-foreground" />
+            <span>Open file</span>
+          </ContextMenuItem>
+          <ContextMenuItem onSelect={handleDownloadSingle}>
+            <Download className="size-4 text-muted-foreground" />
+            <span>Download</span>
+          </ContextMenuItem>
+          <ContextMenuItem onSelect={handleCopyLink}>
+            <Copy className="size-4 text-muted-foreground" />
+            <span>Copy link</span>
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem
+            onSelect={() => onToggleFiles([node.file.path], !node.selected)}
+          >
+            {node.selected ? (
+              <Square className="size-4 text-muted-foreground" />
+            ) : (
+              <CheckSquare className="size-4 text-muted-foreground" />
+            )}
+            <span>{node.selected ? "Deselect" : "Select"}</span>
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
     );
   }
 
+  const handleDownloadFolder = async () => {
+    const files = collectNodeFiles(node);
+    if (!files.length) return toast.info("Folder is empty");
+    const slug = node.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+    toast.promise(
+      downloadResourcesZip(`${slug}_${semester}_sem.zip`, files),
+      {
+        loading: `Zipping ${node.name}…`,
+        success: "Folder archive ready",
+        error: "Error zipping folder",
+      }
+    );
+  };
+
   return (
-    <FileTreeFolder
-      name={node.name}
-      open={node.open}
-      onToggle={() => onToggleFolder(node.path)}
-      checkbox={
-        node.fileCount > 0 ? (
-          <Checkbox
-            checked={node.checkState}
-            onCheckedChange={(checked) =>
-              onToggleFiles(node.nestedFilePaths, checked === true)
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div>
+          <FileTreeFolder
+            name={node.name}
+            open={node.open}
+            onToggle={() => onToggleFolder(node.path)}
+            checkbox={
+              node.fileCount > 0 ? (
+                <Checkbox
+                  checked={node.checkState}
+                  onCheckedChange={(checked) =>
+                    onToggleFiles(node.nestedFilePaths, checked === true)
+                  }
+                  aria-label={`Select all files in ${node.name}`}
+                />
+              ) : (
+                <span className="size-4 shrink-0" aria-hidden="true" />
+              )
             }
-            aria-label={`Select all files in ${node.name}`}
-          />
-        ) : (
-          <span className="size-4 shrink-0" aria-hidden="true" />
-        )
-      }
-      badge={
-        <span className="text-xs text-muted-foreground font-normal tabular-nums">
-          {node.fileCount}
-        </span>
-      }
-    >
-      {node.children.map((child) => (
-        <TreeNode
-          key={child.type === "file" ? child.file.path : child.path}
-          node={child}
-          onToggleFolder={onToggleFolder}
-          onToggleFiles={onToggleFiles}
-        />
-      ))}
-    </FileTreeFolder>
+            badge={
+              <span className="text-xs text-muted-foreground font-normal tabular-nums">
+                {node.fileCount}
+              </span>
+            }
+          >
+            {node.children.map((child) => (
+              <TreeNode
+                key={child.type === "file" ? child.file.path : child.path}
+                semester={semester}
+                node={child}
+                onToggleFolder={onToggleFolder}
+                onToggleFiles={onToggleFiles}
+              />
+            ))}
+          </FileTreeFolder>
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onSelect={() => onToggleFolder(node.path)}>
+          {node.open ? (
+            <Folder className="size-4 text-muted-foreground" />
+          ) : (
+            <FolderOpen className="size-4 text-muted-foreground" />
+          )}
+          <span>{node.open ? "Collapse folder" : "Expand folder"}</span>
+        </ContextMenuItem>
+        {node.fileCount > 0 && (
+          <>
+            <ContextMenuItem onSelect={handleDownloadFolder}>
+              <Download className="size-4 text-muted-foreground" />
+              <span>Download folder (.zip)</span>
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem
+              onSelect={() =>
+                onToggleFiles(node.nestedFilePaths, node.checkState !== true)
+              }
+            >
+              {node.checkState === true ? (
+                <Square className="size-4 text-muted-foreground" />
+              ) : (
+                <CheckSquare className="size-4 text-muted-foreground" />
+              )}
+              <span>
+                {node.checkState === true ? "Deselect all files" : "Select all files"}
+              </span>
+            </ContextMenuItem>
+          </>
+        )}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -205,6 +341,7 @@ export function TreeExplorerView({
                   {cat.visibleNodes.map((node) => (
                     <TreeNode
                       key={node.type === "file" ? node.file.path : node.path}
+                      semester={semester}
                       node={node}
                       onToggleFolder={onToggleFolder}
                       onToggleFiles={onToggleFiles}

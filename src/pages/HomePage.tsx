@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -196,33 +197,36 @@ export function HomePage() {
 
         {/* Toolbar: Breadcrumbs + Search + Expand All */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 flex-1 min-w-0 rounded-lg border bg-muted/30 px-3 py-1.5">
-            <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
-              <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
-                <BreadcrumbItem className="shrink-0">
-                  <BreadcrumbPage className="inline-flex items-center gap-1.5">
-                    <Home className="size-3.5 shrink-0" fill="currentColor" fillOpacity={0.2} />
-                    <span>{program.toUpperCase()}</span>
-                  </BreadcrumbPage>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem className="shrink-0">
-                  <BreadcrumbPage>{semester.toUpperCase()} SEMESTER</BreadcrumbPage>
-                </BreadcrumbItem>
+          <ScrollArea className="flex-1 min-w-0 rounded-lg border bg-muted/30">
+            <div className="flex items-center gap-2 px-3 py-1.5">
+              <Breadcrumb className="min-w-0">
+                <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
+                  <BreadcrumbItem className="shrink-0">
+                    <BreadcrumbPage className="inline-flex items-center gap-1.5">
+                      <Home className="size-3.5 shrink-0" fill="currentColor" fillOpacity={0.2} />
+                      <span>{program.toUpperCase()}</span>
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem className="shrink-0">
+                    <BreadcrumbPage>{semester.toUpperCase()} SEMESTER</BreadcrumbPage>
+                  </BreadcrumbItem>
 
-                {searchQuery.trim() && (
-                  <>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem className="min-w-0">
-                      <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
-                        Search: &ldquo;{searchQuery.trim()}&rdquo;
-                      </BreadcrumbPage>
-                    </BreadcrumbItem>
-                  </>
-                )}
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+                  {searchQuery.trim() && (
+                    <>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem className="min-w-0">
+                        <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
+                          Search: &ldquo;{searchQuery.trim()}&rdquo;
+                        </BreadcrumbPage>
+                      </BreadcrumbItem>
+                    </>
+                  )}
+                </BreadcrumbList>
+              </Breadcrumb>
+            </div>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
 
           <div className="flex items-center gap-2 shrink-0">
             <div className="relative flex-1 sm:w-64">
