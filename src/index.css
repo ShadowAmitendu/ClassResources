@@ -89,7 +89,7 @@
     scrollbar-color: var(--border) transparent;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-primary selection:text-primary-foreground overflow-x-hidden;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary selection:text-primary-foreground overflow-x-clip;
   }
   code {
     overflow-wrap: anywhere;
