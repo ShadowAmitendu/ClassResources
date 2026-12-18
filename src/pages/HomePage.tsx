@@ -215,120 +215,120 @@ export function HomePage() {
 
         {/* Toolbar: Breadcrumbs + Search + View Switcher */}
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            {/* Breadcrumb Bar */}
-            <div className="flex items-center gap-2 flex-1 min-w-0 rounded-lg border bg-muted/30 px-2.5 py-1.5 overflow-x-auto">
-              {viewMode === "folder" && (
-                <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleUp}
-                        disabled={explorerPath.length <= 1}
-                        aria-label="Up to parent folder"
-                        className="size-6 shrink-0"
-                      >
-                        <ArrowUp className="size-3.5" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Up to parent folder</TooltipContent>
-                  </Tooltip>
-                  <Separator orientation="vertical" className="h-4" />
-                </>
-              )}
+          {/* Breadcrumb Bar (Full Width, No Ugly Scrollbar) */}
+          <div className="flex items-center gap-2 w-full rounded-lg border bg-muted/30 px-2.5 py-1.5">
+            {viewMode === "folder" && (
+              <>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleUp}
+                      disabled={explorerPath.length <= 1}
+                      aria-label="Up to parent folder"
+                      className="size-6 shrink-0"
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Up to parent folder</TooltipContent>
+                </Tooltip>
+                <Separator orientation="vertical" className="h-4" />
+              </>
+            )}
 
-              <Breadcrumb className="min-w-0">
-                <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
-                  {viewMode === "folder" ? (
-                    explorerPath.map((level, idx) => {
-                      const isFirst = idx === 0;
-                      const isLast = idx === explorerPath.length - 1;
-                      return (
-                        <React.Fragment key={`${level.name}-${idx}`}>
-                          <BreadcrumbItem>
-                            {isLast && !searchQuery.trim() ? (
-                              <BreadcrumbPage className="inline-flex items-center gap-1.5">
-                                {isFirst && <Home className="size-3.5" />}
+            <Breadcrumb className="min-w-0 flex-1">
+              <BreadcrumbList className="text-xs sm:text-sm">
+                {viewMode === "folder" ? (
+                  explorerPath.map((level, idx) => {
+                    const isFirst = idx === 0;
+                    const isLast = idx === explorerPath.length - 1;
+                    return (
+                      <React.Fragment key={`${level.name}-${idx}`}>
+                        <BreadcrumbItem>
+                          {isLast && !searchQuery.trim() ? (
+                            <BreadcrumbPage className="inline-flex items-center gap-1.5">
+                              {isFirst && <Home className="size-3.5 shrink-0" />}
+                              <span>{level.name}</span>
+                            </BreadcrumbPage>
+                          ) : (
+                            <BreadcrumbLink asChild>
+                              <button
+                                type="button"
+                                onClick={() => handleBreadcrumbClick(idx)}
+                                className="inline-flex items-center gap-1.5 hover:text-foreground"
+                              >
+                                {isFirst && <Home className="size-3.5 shrink-0" />}
                                 <span>{level.name}</span>
-                              </BreadcrumbPage>
-                            ) : (
-                              <BreadcrumbLink asChild>
-                                <button
-                                  type="button"
-                                  onClick={() => handleBreadcrumbClick(idx)}
-                                  className="inline-flex items-center gap-1.5 hover:text-foreground"
-                                >
-                                  {isFirst && <Home className="size-3.5" />}
-                                  <span>{level.name}</span>
-                                </button>
-                              </BreadcrumbLink>
-                            )}
-                          </BreadcrumbItem>
-                          {!isLast && <BreadcrumbSeparator />}
-                        </React.Fragment>
-                      );
-                    })
-                  ) : (
-                    <>
-                      <BreadcrumbItem>
-                        <BreadcrumbLink asChild>
-                          <button
-                            type="button"
-                            onClick={() => handleViewChange("folder")}
-                            className="inline-flex items-center gap-1.5 hover:text-foreground"
-                          >
-                            <Home className="size-3.5" />
-                            <span>{semester.toUpperCase()} SEMESTER</span>
-                          </button>
-                        </BreadcrumbLink>
-                      </BreadcrumbItem>
-                      <BreadcrumbSeparator />
-                      <BreadcrumbItem>
-                        <BreadcrumbPage>Tree View</BreadcrumbPage>
-                      </BreadcrumbItem>
-                    </>
-                  )}
+                              </button>
+                            </BreadcrumbLink>
+                          )}
+                        </BreadcrumbItem>
+                        {!isLast && <BreadcrumbSeparator />}
+                      </React.Fragment>
+                    );
+                  })
+                ) : (
+                  <>
+                    <BreadcrumbItem>
+                      <BreadcrumbLink asChild>
+                        <button
+                          type="button"
+                          onClick={() => handleViewChange("folder")}
+                          className="inline-flex items-center gap-1.5 hover:text-foreground"
+                        >
+                          <Home className="size-3.5 shrink-0" />
+                          <span>{semester.toUpperCase()} SEMESTER</span>
+                        </button>
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>Tree View</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
 
-                  {searchQuery.trim() && (
-                    <>
-                      <BreadcrumbSeparator />
-                      <BreadcrumbItem>
-                        <BreadcrumbPage>
-                          Search: &ldquo;{searchQuery.trim()}&rdquo;
-                        </BreadcrumbPage>
-                      </BreadcrumbItem>
-                    </>
-                  )}
-                </BreadcrumbList>
-              </Breadcrumb>
+                {searchQuery.trim() && (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>
+                        Search: &ldquo;{searchQuery.trim()}&rdquo;
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
+
+          {/* Search + View Switcher Row */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+              <Input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter files..."
+                aria-label="Search resources"
+                className="h-9 pl-8 pr-8"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Search + View Switcher */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="relative flex-1 sm:w-64">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-                <Input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter files..."
-                  aria-label="Search resources"
-                  className="h-9 pl-8 pr-8"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </div>
-
               {viewMode === "tree" && (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -370,11 +370,11 @@ export function HomePage() {
                 <TabsList className="h-9">
                   <TabsTrigger value="folder" className="gap-1.5 text-xs px-2.5">
                     <Folder className="size-3.5" />
-                    <span className="hidden sm:inline">Folder</span>
+                    <span>Folder</span>
                   </TabsTrigger>
                   <TabsTrigger value="tree" className="gap-1.5 text-xs px-2.5">
                     <ListTree className="size-3.5" />
-                    <span className="hidden sm:inline">Tree</span>
+                    <span>Tree</span>
                   </TabsTrigger>
                 </TabsList>
               </Tabs>

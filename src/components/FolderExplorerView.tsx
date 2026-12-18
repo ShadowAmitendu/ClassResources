@@ -99,7 +99,7 @@ export function FolderExplorerView({
             </p>
           </div>
         ) : (
-          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {matches.map(({ file, pathName }) => {
               const meta = getFileMeta(file.name);
               const FileIcon = meta.Icon;
@@ -116,7 +116,7 @@ export function FolderExplorerView({
                     <FileIcon className={`size-4 ${meta.colorClass}`} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium leading-snug line-clamp-1 break-all">
+                    <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
                       {file.name}
                     </p>
                     <p className="text-xs text-muted-foreground truncate mt-0.5">
@@ -207,7 +207,7 @@ export function FolderExplorerView({
                   <span>Folders ({folders.length})</span>
                 </h3>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {folders.map((folder) => {
                   const fileCount = flattenFiles(folder.children || []).length;
                   const FolderGlyph = folder.categoryIcon || Folder;
@@ -222,10 +222,10 @@ export function FolderExplorerView({
                         <FolderGlyph className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">
+                        <p className="text-sm font-medium leading-snug line-clamp-2 break-words">
                           {folder.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {fileCount} file{fileCount === 1 ? "" : "s"}
                         </p>
                       </div>
@@ -243,7 +243,7 @@ export function FolderExplorerView({
                 <File className="size-3.5" />
                 <span>Files ({files.length})</span>
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {files.map((file) => {
                   const meta = getFileMeta(file.name);
                   const FileIcon = meta.Icon;
@@ -260,10 +260,10 @@ export function FolderExplorerView({
                         <FileIcon className={`size-4 ${meta.colorClass}`} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">
+                        <p className="text-sm font-medium leading-snug line-clamp-2 break-all">
                           {file.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {meta.ext} document
                         </p>
                       </div>
