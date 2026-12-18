@@ -192,49 +192,51 @@ export function HomePage() {
           </Tooltip>
         </div>
 
-        {/* Selection Action Bar */}
+        {/* Floating Bottom Selection Action Bar */}
         <AnimatePresence>
           {explorer.selectedPaths.size > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 380, damping: 28 }}
-              className="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-md"
-            >
-              <div className="flex items-center gap-2 text-sm">
-                <Badge variant="default">{explorer.selectedPaths.size}</Badge>
-                <span className="font-medium">
-                  file{explorer.selectedPaths.size === 1 ? "" : "s"} selected
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={explorer.clearSelection}
-                  className="h-8 text-xs"
-                >
-                  <X className="size-3.5" />
-                  <span>Clear</span>
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={Boolean(explorer.downloadingKey)}
-                  onClick={explorer.downloadSelection}
-                  className="h-8 text-xs"
-                >
-                  {zippingSelected ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Download className="size-3.5" />
-                  )}
-                  <span>
-                    {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+            <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 pointer-events-none">
+              <motion.div
+                initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 16, scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                className="pointer-events-auto w-full max-w-xl flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-lg"
+              >
+                <div className="flex items-center gap-2 text-sm">
+                  <Badge variant="default">{explorer.selectedPaths.size}</Badge>
+                  <span className="font-medium">
+                    file{explorer.selectedPaths.size === 1 ? "" : "s"} selected
                   </span>
-                </Button>
-              </div>
-            </motion.div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={explorer.clearSelection}
+                    className="h-8 text-xs"
+                  >
+                    <X className="size-3.5" />
+                    <span>Clear</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={Boolean(explorer.downloadingKey)}
+                    onClick={explorer.downloadSelection}
+                    className="h-8 text-xs"
+                  >
+                    {zippingSelected ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Download className="size-3.5" />
+                    )}
+                    <span>
+                      {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
+                    </span>
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
           )}
         </AnimatePresence>
 
