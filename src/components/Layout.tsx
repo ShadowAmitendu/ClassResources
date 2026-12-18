@@ -82,7 +82,7 @@ export function Layout({
                   transition={{ type: "spring", stiffness: 350, damping: 18 }}
                   className="inline-flex shrink-0"
                 >
-                  <BookMarked className="size-4.5" fill="currentColor" fillOpacity={0.2} />
+                  <BookMarked className="size-4.5 text-primary" fill="currentColor" fillOpacity={0.2} />
                 </motion.span>
                 <span className="truncate">{title}</span>
               </Link>
@@ -110,7 +110,7 @@ export function Layout({
                       <motion.span
                         layoutId="active-nav-indicator"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-x-0 -bottom-[1px] h-0.5 rounded-full bg-foreground"
+                        className="absolute inset-x-0 -bottom-[1px] h-0.5 rounded-full bg-primary"
                       />
                     )}
                   </Link>
