@@ -1,20 +1,13 @@
 import * as React from "react";
-import {
-  ChevronDown,
-  Download,
-  Folder,
-  FolderOpen,
-  Inbox,
-  Loader2,
-} from "lucide-react";
+import { Download, Inbox, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+  FileTree,
+  FileTreeFile,
+  FileTreeFolder,
+} from "@/components/ui/file-tree";
 import {
   CATEGORIES,
   downloadCategoryZip,
@@ -76,68 +69,50 @@ function TreeNode({ node, query, expandAllSignal }: TreeNodeProps) {
     const meta = getFileMeta(node.name);
     const FileIcon = meta.Icon;
     return (
-      <li>
-        <a
-          href={resolveAssetUrl(node.url)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent/50 transition-colors"
-        >
-          <FileIcon className={cn("size-4 shrink-0", meta.colorClass)} />
-          <span className="flex-1 min-w-0 truncate text-foreground">
-            {node.name}
+      <FileTreeFile
+        name={node.name}
+        href={resolveAssetUrl(node.url)}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={node.name}
+        icon={<FileIcon className={cn("size-4 shrink-0", meta.colorClass)} />}
+        rightSlot={
+          <span className="flex items-center gap-2 shrink-0">
+            <Badge
+              variant="outline"
+              className="text-[10px] px-1.5 py-0 hidden sm:inline-flex font-normal"
+            >
+              {meta.ext}
+            </Badge>
+            <Download className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
           </span>
-          <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
-            {meta.ext}
-          </Badge>
-          <Download className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-        </a>
-      </li>
+        }
+      />
     );
   }
 
   const fileCount = flattenFiles(node.children).length;
 
   return (
-    <li>
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium bg-muted/30 hover:bg-muted/60 transition-colors text-left cursor-pointer"
-          >
-            {open ? (
-              <FolderOpen className="size-4 shrink-0 text-foreground" />
-            ) : (
-              <Folder className="size-4 shrink-0 text-muted-foreground" />
-            )}
-            <span className="flex-1 min-w-0 truncate">{node.name}</span>
-            <Badge variant="secondary" className="text-[11px] font-normal">
-              {fileCount}
-            </Badge>
-            <ChevronDown
-              className={cn(
-                "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                open && "rotate-180"
-              )}
-            />
-          </button>
-        </CollapsibleTrigger>
-
-        <CollapsibleContent>
-          <ul className="tree-branch pl-7 border-t divide-y divide-border/60">
-            {node.children.map((child) => (
-              <TreeNode
-                key={child.path || child.name}
-                node={child}
-                query={query}
-                expandAllSignal={expandAllSignal}
-              />
-            ))}
-          </ul>
-        </CollapsibleContent>
-      </Collapsible>
-    </li>
+    <FileTreeFolder
+      name={node.name}
+      open={open}
+      onOpenChange={setOpen}
+      badge={
+        <span className="text-xs text-muted-foreground font-normal tabular-nums">
+          {fileCount}
+        </span>
+      }
+    >
+      {node.children.map((child) => (
+        <TreeNode
+          key={child.path || child.name}
+          node={child}
+          query={query}
+          expandAllSignal={expandAllSignal}
+        />
+      ))}
+    </FileTreeFolder>
   );
 }
 
@@ -189,8 +164,8 @@ export function TreeExplorerView({
 
         return (
           <div key={cat.id} className="rounded-lg border bg-card overflow-hidden">
-            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-muted/20">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b bg-muted/20">
+              <div className="flex items-center gap-2 min-w-0">
                 <CatIcon className="size-4 text-muted-foreground shrink-0" />
                 <h2 className="text-sm font-semibold truncate">{cat.title}</h2>
                 <Badge variant="secondary" className="text-[11px] font-normal">
@@ -204,7 +179,7 @@ export function TreeExplorerView({
                   variant="outline"
                   disabled={isZipping}
                   onClick={() => handleDownloadAll(cat.id, items)}
-                  className="h-8 shrink-0"
+                  className="h-7 px-2.5 text-xs shrink-0"
                 >
                   {isZipping ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -224,16 +199,18 @@ export function TreeExplorerView({
             </div>
 
             {visibleItems.length > 0 && (
-              <ul className="divide-y divide-border/60">
-                {visibleItems.map((node) => (
-                  <TreeNode
-                    key={node.path || node.name}
-                    node={node}
-                    query={query}
-                    expandAllSignal={expandAllSignal}
-                  />
-                ))}
-              </ul>
+              <div className="p-2 sm:p-3">
+                <FileTree>
+                  {visibleItems.map((node) => (
+                    <TreeNode
+                      key={node.path || node.name}
+                      node={node}
+                      query={query}
+                      expandAllSignal={expandAllSignal}
+                    />
+                  ))}
+                </FileTree>
+              </div>
             )}
           </div>
         );

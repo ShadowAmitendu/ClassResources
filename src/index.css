@@ -100,35 +100,3 @@
 ::view-transition-new(root) {
   z-index: 9999;
 }
-
-/* File explorer nested tree guide lines */
-.tree-branch > li {
-  position: relative;
-}
-
-.tree-branch > li::before {
-  content: "";
-  position: absolute;
-  top: 22px;
-  left: -14px;
-  width: 12px;
-  height: 1px;
-  background: var(--tree-line);
-  pointer-events: none;
-}
-
-.tree-branch > li::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -14px;
-  width: 1px;
-  background: var(--tree-line);
-  pointer-events: none;
-}
-
-.tree-branch > li:last-child::after {
-  bottom: auto;
-  height: 22px;
-}

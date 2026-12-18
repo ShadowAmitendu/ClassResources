@@ -1,0 +1,112 @@
+import * as React from "react";
+import { Folder, FolderOpen } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
+
+interface FileTreeProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+}
+
+export function FileTree({ className, children, ...props }: FileTreeProps) {
+  return (
+    <div
+      role="tree"
+      className={cn("flex flex-col gap-0.5 text-sm select-none", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface FileTreeFolderProps {
+  name: string;
+  badge?: React.ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function FileTreeFolder({
+  name,
+  badge,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+  className,
+}: FileTreeFolderProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
+  const handleOpenChange = (next: boolean) => {
+    if (!isControlled) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
+
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={handleOpenChange}
+      className={cn("flex flex-col", className)}
+    >
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
+          role="treeitem"
+          aria-expanded={open}
+          className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        >
+          {open ? (
+            <FolderOpen className="size-4 shrink-0 text-foreground" />
+          ) : (
+            <Folder className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+          )}
+          <span className="truncate flex-1">{name}</span>
+          {badge}
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="ml-4 mt-0.5 flex flex-col gap-0.5 border-l border-border/80 pl-3">
+          {children}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+interface FileTreeFileProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  name: string;
+  icon?: React.ReactNode;
+  rightSlot?: React.ReactNode;
+}
+
+export function FileTreeFile({
+  name,
+  icon,
+  rightSlot,
+  className,
+  ...props
+}: FileTreeFileProps) {
+  return (
+    <a
+      role="treeitem"
+      className={cn(
+        "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className
+      )}
+      {...props}
+    >
+      {icon}
+      <span className="truncate flex-1">{name}</span>
+      {rightSlot}
+    </a>
+  );
+}
