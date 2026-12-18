@@ -1,16 +1,52 @@
 import { motion } from "framer-motion";
-import { Bell, CalendarOff, Hammer, Upload } from "lucide-react";
+import { Bell, CalendarOff, Clock, Hammer, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { SemesterId } from "@/types/resources";
+import type { ProgramId, SemesterId } from "@/types/resources";
 
 interface NoticeBannerProps {
+  program: ProgramId;
   semester: SemesterId;
   totalFiles: number;
 }
 
-export function NoticeBanner({ semester, totalFiles }: NoticeBannerProps) {
-  if (semester === "8th") {
+export function NoticeBanner({
+  program,
+  semester,
+  totalFiles,
+}: NoticeBannerProps) {
+  if (program === "bba" && totalFiles === 0) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+      >
+        <Alert variant="info" className="p-5">
+          <Clock className="size-5" />
+          <div className="col-start-2 flex flex-wrap items-center gap-2">
+            <AlertTitle className="text-base">
+              BBA Resources Coming Soon
+            </AlertTitle>
+            <Badge variant="secondary" className="text-[11px]">
+              Coming soon
+            </Badge>
+          </div>
+          <AlertDescription className="mt-1.5 space-y-3">
+            <p>
+              No BBA study materials have been added for {semester.toUpperCase()}{" "}
+              SEMESTER yet. Use the form below to submit BBA syllabus copies,
+              lecture notes, assignments, or past question papers via GitHub
+              Issue.
+            </p>
+          </AlertDescription>
+        </Alert>
+      </motion.div>
+    );
+  }
+
+  if (program === "bca" && semester === "8th") {
     return (
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -59,7 +95,7 @@ export function NoticeBanner({ semester, totalFiles }: NoticeBannerProps) {
           <AlertTitle className="text-base">Resources in Preparation</AlertTitle>
           <AlertDescription className="mt-1.5 space-y-3">
             <p>
-              Content for {semester.toUpperCase()} SEMESTER is going to be added
+              Content for {program.toUpperCase()} {semester.toUpperCase()} SEMESTER is going to be added
               later as files are collected, but without any guarantee of
               availability or specific timeline. Student contributions are always
               welcome!

@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Generate one JSON resource index for each BCA semester."""
+"""Generate one JSON resource index for each BCA and BBA semester."""
 
 import json
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SEMESTERS = ROOT / "bca" / "semesters"
-DATA = ROOT / "bca" / "data"
+PROGRAMS = ("bca", "bba")
 CATEGORIES = ("syllabus", "notes", "assignments", "question-papers")
-SEMESTER_PLACEHOLDERS = {"1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"}
 
 
 def scan(folder: Path):
@@ -43,25 +41,31 @@ def scan(folder: Path):
 
 
 def generate():
-    DATA.mkdir(parents=True, exist_ok=True)
-    generated_names = set()
-    for semester in SEMESTERS.iterdir():
-        if not semester.is_dir():
+    for prog in PROGRAMS:
+        semesters_dir = ROOT / prog / "semesters"
+        data_dir = ROOT / prog / "data"
+        if not semesters_dir.is_dir():
             continue
 
-        generated_names.add(semester.name)
-        data = {"metadata": {"lastUpdated": datetime.now().strftime("%B %d, %Y")}}
-        for category in CATEGORIES:
-            data[category] = scan(semester / category)
+        data_dir.mkdir(parents=True, exist_ok=True)
+        generated_names = set()
+        for semester in semesters_dir.iterdir():
+            if not semester.is_dir():
+                continue
 
-        output = DATA / f"{semester.name}.json"
-        output.write_text(json.dumps(data, indent=2), encoding="utf-8")
-        print(f"Generated {output.relative_to(ROOT).as_posix()}")
+            generated_names.add(semester.name)
+            data = {"metadata": {"lastUpdated": datetime.now().strftime("%B %d, %Y")}}
+            for category in CATEGORIES:
+                data[category] = scan(semester / category)
 
-    for stale in DATA.glob("*.json"):
-        if stale.stem not in generated_names and stale.stem not in SEMESTER_PLACEHOLDERS:
-            stale.unlink()
-            print(f"Removed stale {stale.relative_to(ROOT).as_posix()}")
+            output = data_dir / f"{semester.name}.json"
+            output.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            print(f"Generated {output.relative_to(ROOT).as_posix()}")
+
+        for stale in data_dir.glob("*.json"):
+            if stale.stem not in generated_names:
+                stale.unlink()
+                print(f"Removed stale {stale.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

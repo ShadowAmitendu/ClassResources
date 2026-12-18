@@ -1,3 +1,5 @@
+export type ProgramId = "bca" | "bba";
+
 export type SemesterId =
   | "1st"
   | "2nd"

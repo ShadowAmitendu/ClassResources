@@ -1,9 +1,18 @@
 name: Resource submission
-description: Submit question papers or other class resources
+description: Submit question papers, notes, or syllabus for BCA or BBA
 title: "[Resource] "
 labels:
   - resource-submission
 body:
+  - type: dropdown
+    id: program
+    attributes:
+      label: Program
+      options:
+        - BCA
+        - BBA
+    validations:
+      required: true
   - type: dropdown
     id: semester
     attributes:
@@ -35,14 +44,14 @@ body:
     id: subject
     attributes:
       label: Subject
-      placeholder: e.g. Machine Learning
+      placeholder: e.g. Machine Learning, Principles of Management
     validations:
       required: true
   - type: textarea
     id: resources
     attributes:
       label: Resource details
-      description: Link or describe the files you want to submit.
+      description: Paste download links or attach PDFs directly here, and describe the files you want to submit.
       placeholder: Include file names, year, and whether they are question papers or notes.
     validations:
       required: true

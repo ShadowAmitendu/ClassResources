@@ -16,10 +16,16 @@ import {
 } from "lucide-react";
 import type {
   CategoryId,
+  ProgramId,
   ResourceFile,
   ResourceNode,
   SemesterId,
 } from "@/types/resources";
+
+export const PROGRAMS: { id: ProgramId; label: string; fullName: string }[] = [
+  { id: "bca", label: "BCA", fullName: "Bachelor of Computer Applications" },
+  { id: "bba", label: "BBA", fullName: "Bachelor of Business Administration" },
+];
 
 export const SEMESTERS: { id: SemesterId; label: string; short: string }[] = [
   { id: "1st", label: "1ST SEMESTER", short: "1st" },

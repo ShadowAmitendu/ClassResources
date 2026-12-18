@@ -56,18 +56,26 @@ import {
 } from "@/components/FolderExplorerView";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
 import { NoticeBanner } from "@/components/NoticeBanner";
+import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
 import {
   CATEGORIES,
+  PROGRAMS,
   SEMESTERS,
   downloadSelectedZip,
   flattenFiles,
   resolveAssetUrl,
 } from "@/lib/resources";
-import type { ResourceFile, SemesterData, SemesterId } from "@/types/resources";
+import type {
+  ProgramId,
+  ResourceFile,
+  SemesterData,
+  SemesterId,
+} from "@/types/resources";
 
 type ViewMode = "folder" | "tree";
 
 export function HomePage() {
+  const [program, setProgram] = React.useState<ProgramId>("bca");
   const [semester, setSemester] = React.useState<SemesterId>("7th");
   const [viewMode, setViewMode] = React.useState<ViewMode>(() => {
     const saved = localStorage.getItem("view-mode");
@@ -95,8 +103,16 @@ export function HomePage() {
     setSelectedPaths(new Set());
     setExpandAllSignal({ open: false, version: 0 });
 
-    fetch(`${resolveAssetUrl(`bca/data/${semester}.json`)}?t=${Date.now()}`)
+    fetch(`${resolveAssetUrl(`${program}/data/${semester}.json`)}?t=${Date.now()}`)
       .then((res) => {
+        if (res.status === 404) {
+          return {
+            syllabus: [],
+            notes: [],
+            assignments: [],
+            "question-papers": [],
+          } as SemesterData;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<SemesterData>;
       })
@@ -111,7 +127,10 @@ export function HomePage() {
           children: json[cat.id] || [],
         }));
         setExplorerPath([
-          { name: `${semester.toUpperCase()} SEMESTER`, items: rootItems },
+          {
+            name: `${program.toUpperCase()} ${semester.toUpperCase()} SEMESTER`,
+            items: rootItems,
+          },
         ]);
       })
       .catch((err) => {
@@ -125,7 +144,7 @@ export function HomePage() {
     return () => {
       active = false;
     };
-  }, [semester]);
+  }, [program, semester]);
 
   const handleViewChange = (mode: ViewMode) => {
     setViewMode(mode);
@@ -183,7 +202,7 @@ export function HomePage() {
     setZippingSelected(true);
     try {
       const ok = await downloadSelectedZip(
-        `selected_${semester}_sem.zip`,
+        `selected_${program}_${semester}_sem.zip`,
         filesToDownload
       );
       if (ok) {
@@ -213,20 +232,40 @@ export function HomePage() {
   return (
     <Layout title="Class Resources" footerRight={footerUpdated}>
       <div className="space-y-6">
-        {/* Page Heading + Semester Selector */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight">
-                Academic Resources
-              </h1>
-              <Badge variant="secondary" className="font-mono text-xs">
-                {semester.toUpperCase()} SEM
-              </Badge>
+        {/* Page Heading + Program & Semester Selectors */}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold tracking-tight">
+                  Academic Resources
+                </h1>
+                <Badge variant="secondary" className="font-mono text-xs">
+                  {program.toUpperCase()} · {semester.toUpperCase()} SEM
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Browse {program.toUpperCase()} syllabus, lecture notes, assignments, and past question papers.
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Browse BCA syllabus, lecture notes, assignments, and past question papers.
-            </p>
+
+            {/* Program Switcher (BCA / BBA) */}
+            <Tabs
+              value={program}
+              onValueChange={(val) => setProgram(val as ProgramId)}
+            >
+              <TabsList className="h-9">
+                {PROGRAMS.map((p) => (
+                  <TabsTrigger
+                    key={p.id}
+                    value={p.id}
+                    className="text-xs px-4 font-medium"
+                  >
+                    {p.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
 
           {/* Mobile Semester Select */}
@@ -585,11 +624,23 @@ export function HomePage() {
               Make sure you ran <code>generate.py</code> before building.
             </AlertDescription>
           </Alert>
+        ) : program === "bba" && totalFiles === 0 ? (
+          <div className="space-y-4">
+            <NoticeBanner
+              program={program}
+              semester={semester}
+              totalFiles={totalFiles}
+            />
+            <ResourceSubmissionForm
+              defaultProgram="bba"
+              defaultSemester={semester}
+            />
+          </div>
         ) : (
           <>
             <AnimatePresence mode="wait">
               <motion.div
-                key={`${semester}-${viewMode}-${currentLevel.name}`}
+                key={`${program}-${semester}-${viewMode}-${currentLevel.name}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
@@ -618,7 +669,11 @@ export function HomePage() {
                 )}
               </motion.div>
             </AnimatePresence>
-            <NoticeBanner semester={semester} totalFiles={totalFiles} />
+            <NoticeBanner
+              program={program}
+              semester={semester}
+              totalFiles={totalFiles}
+            />
           </>
         )}
       </div>
