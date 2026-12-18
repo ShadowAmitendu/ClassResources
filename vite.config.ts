@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const STATIC_DIRS = ["bca", "bba", "assets", "favicon_io"];
-const STATIC_FILES = ["robots.txt", "sitemap.xml"];
+const STATIC_FILES = ["robots.txt", "sitemap.xml", "favicon.svg"];
 
 function copyRecursive(src: string, dest: string) {
   if (!fs.existsSync(src)) return;
