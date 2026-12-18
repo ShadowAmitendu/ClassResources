@@ -222,15 +222,15 @@
         },
         {
           "type": "file",
-          "name": "Strategic_Management_Notes_04_08_2026.pdf",
-          "path": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf",
-          "url": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf"
-        },
-        {
-          "type": "file",
           "name": "strategic_management.pdf",
           "path": "bca/semesters/7th/notes/5. Strategic Management/strategic_management.pdf",
           "url": "bca/semesters/7th/notes/5. Strategic Management/strategic_management.pdf"
+        },
+        {
+          "type": "file",
+          "name": "Strategic_Management_Notes_04_08_2026.pdf",
+          "path": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf",
+          "url": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf"
         }
       ]
     }

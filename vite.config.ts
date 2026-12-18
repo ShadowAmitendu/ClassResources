@@ -5,11 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import manifest from "./resources.manifest.json" with { type: "json" };
-import {
-  copyRecursive,
-  generateResourceIndices,
-  type ManifestConfig,
-} from "./scripts/resource-index";
+import { copyRecursive, type ManifestConfig } from "./scripts/resource-index";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const configManifest = manifest as ManifestConfig;
@@ -20,11 +16,7 @@ function classResourcesBuildPlugin(): Plugin {
 
   return {
     name: "class-resources-build",
-    buildStart() {
-      generateResourceIndices(root, configManifest);
-    },
     configureServer(server) {
-      generateResourceIndices(root, configManifest);
       server.middlewares.use((req, res, next) => {
         const urlPath = (req.url || "").split("?")[0];
         const cleanPath =
