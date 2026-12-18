@@ -288,7 +288,12 @@ export function TreeExplorerView({
 
         return (
           <div key={cat.id} className="rounded-lg border bg-card overflow-hidden">
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b bg-muted/20">
+            <div
+              className={cn(
+                "flex items-center justify-between gap-3 px-4 py-2.5 bg-muted/20",
+                cat.visibleNodes.length > 0 && "border-b"
+              )}
+            >
               <div className="flex items-center gap-2.5 min-w-0">
                 {totalCount > 0 && (
                   <Checkbox
