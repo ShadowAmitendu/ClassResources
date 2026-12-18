@@ -19,12 +19,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -289,37 +296,121 @@ export function HomePage() {
               </>
             )}
 
-            <Breadcrumb className="min-w-0 flex-1">
-              <BreadcrumbList className="text-xs sm:text-sm">
+            <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
+              <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
                 {viewMode === "folder" ? (
-                  explorerPath.map((level, idx) => {
-                    const isFirst = idx === 0;
-                    const isLast = idx === explorerPath.length - 1;
+                  (() => {
+                    const isSearching = Boolean(searchQuery.trim());
+                    const shouldCollapse = explorerPath.length > 3 || (isSearching && explorerPath.length > 2);
+
+                    if (!shouldCollapse) {
+                      return explorerPath.map((level, idx) => {
+                        const isFirst = idx === 0;
+                        const isLast = idx === explorerPath.length - 1;
+                        return (
+                          <React.Fragment key={`${level.name}-${idx}`}>
+                            <BreadcrumbItem className="min-w-0">
+                              {isLast && !isSearching ? (
+                                <BreadcrumbPage className="inline-flex items-center gap-1.5 truncate max-w-[200px] sm:max-w-[280px]">
+                                  {isFirst && <Home className="size-3.5 shrink-0" />}
+                                  <span className="truncate">{level.name}</span>
+                                </BreadcrumbPage>
+                              ) : (
+                                <BreadcrumbLink asChild>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleBreadcrumbClick(idx)}
+                                    className="inline-flex items-center gap-1.5 hover:text-foreground truncate max-w-[160px] sm:max-w-[220px]"
+                                  >
+                                    {isFirst && <Home className="size-3.5 shrink-0" />}
+                                    <span className="truncate">{level.name}</span>
+                                  </button>
+                                </BreadcrumbLink>
+                              )}
+                            </BreadcrumbItem>
+                            {!isLast && <BreadcrumbSeparator />}
+                          </React.Fragment>
+                        );
+                      });
+                    }
+
+                    // Collapsed: First > ... (Dropdown) > Last 2 (or Last 1 if searching)
+                    const tailCount = isSearching ? 1 : 2;
+                    const splitIdx = explorerPath.length - tailCount;
+                    const hiddenLevels = explorerPath.slice(1, splitIdx);
+                    const tailLevels = explorerPath.slice(splitIdx);
+
                     return (
-                      <React.Fragment key={`${level.name}-${idx}`}>
-                        <BreadcrumbItem>
-                          {isLast && !searchQuery.trim() ? (
-                            <BreadcrumbPage className="inline-flex items-center gap-1.5">
-                              {isFirst && <Home className="size-3.5 shrink-0" />}
-                              <span>{level.name}</span>
-                            </BreadcrumbPage>
-                          ) : (
-                            <BreadcrumbLink asChild>
-                              <button
-                                type="button"
-                                onClick={() => handleBreadcrumbClick(idx)}
-                                className="inline-flex items-center gap-1.5 hover:text-foreground"
-                              >
-                                {isFirst && <Home className="size-3.5 shrink-0" />}
-                                <span>{level.name}</span>
-                              </button>
-                            </BreadcrumbLink>
-                          )}
+                      <>
+                        <BreadcrumbItem className="shrink-0">
+                          <BreadcrumbLink asChild>
+                            <button
+                              type="button"
+                              onClick={() => handleBreadcrumbClick(0)}
+                              className="inline-flex items-center gap-1.5 hover:text-foreground"
+                            >
+                              <Home className="size-3.5 shrink-0" />
+                              <span className="hidden sm:inline">{explorerPath[0].name}</span>
+                            </button>
+                          </BreadcrumbLink>
                         </BreadcrumbItem>
-                        {!isLast && <BreadcrumbSeparator />}
-                      </React.Fragment>
+                        <BreadcrumbSeparator />
+
+                        <BreadcrumbItem className="shrink-0">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              className="flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                              aria-label="Show collapsed folders"
+                            >
+                              <BreadcrumbEllipsis className="size-6" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start">
+                              {hiddenLevels.map((lvl, hiddenIdx) => {
+                                const realIdx = hiddenIdx + 1;
+                                return (
+                                  <DropdownMenuItem
+                                    key={`${lvl.name}-${realIdx}`}
+                                    onSelect={() => handleBreadcrumbClick(realIdx)}
+                                  >
+                                    <Folder className="size-3.5 text-muted-foreground" />
+                                    <span>{lvl.name}</span>
+                                  </DropdownMenuItem>
+                                );
+                              })}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator />
+
+                        {tailLevels.map((level, tIdx) => {
+                          const realIdx = splitIdx + tIdx;
+                          const isLast = realIdx === explorerPath.length - 1;
+                          return (
+                            <React.Fragment key={`${level.name}-${realIdx}`}>
+                              <BreadcrumbItem className="min-w-0">
+                                {isLast && !isSearching ? (
+                                  <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
+                                    {level.name}
+                                  </BreadcrumbPage>
+                                ) : (
+                                  <BreadcrumbLink asChild>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleBreadcrumbClick(realIdx)}
+                                      className="hover:text-foreground truncate max-w-[140px] sm:max-w-[200px]"
+                                    >
+                                      {level.name}
+                                    </button>
+                                  </BreadcrumbLink>
+                                )}
+                              </BreadcrumbItem>
+                              {!isLast && <BreadcrumbSeparator />}
+                            </React.Fragment>
+                          );
+                        })}
+                      </>
                     );
-                  })
+                  })()
                 ) : (
                   <>
                     <BreadcrumbItem>
@@ -344,8 +435,8 @@ export function HomePage() {
                 {searchQuery.trim() && (
                   <>
                     <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>
+                    <BreadcrumbItem className="min-w-0">
+                      <BreadcrumbPage className="truncate max-w-[150px] sm:max-w-[220px]">
                         Search: &ldquo;{searchQuery.trim()}&rdquo;
                       </BreadcrumbPage>
                     </BreadcrumbItem>
