@@ -79,7 +79,7 @@ export function NoticeBanner({
               syllabus is published.
             </p>
             <div>
-              <Button variant="outline" size="sm" asChild className="rounded-full">
+              <Button variant="outline" size="sm" asChild>
                 <a
                   href={BLANK_SUBMISSION_ISSUE_URL}
                   target="_blank"
@@ -114,7 +114,7 @@ export function NoticeBanner({
               welcome!
             </p>
             <div>
-              <Button variant="outline" size="sm" asChild className="rounded-full">
+              <Button variant="outline" size="sm" asChild>
                 <a
                   href={BLANK_SUBMISSION_ISSUE_URL}
                   target="_blank"
