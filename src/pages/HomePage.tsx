@@ -2,13 +2,10 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
-  ArrowUp,
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
-  Folder,
   Home,
-  ListTree,
   Loader2,
   Search,
   X,
@@ -19,19 +16,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -49,11 +38,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  FolderExplorerView,
-  type ExplorerItem,
-  type ExplorerLevel,
-} from "@/components/FolderExplorerView";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
@@ -72,20 +56,13 @@ import type {
   SemesterId,
 } from "@/types/resources";
 
-type ViewMode = "folder" | "tree";
-
 export function HomePage() {
   const [program, setProgram] = React.useState<ProgramId>("bca");
   const [semester, setSemester] = React.useState<SemesterId>("7th");
-  const [viewMode, setViewMode] = React.useState<ViewMode>(() => {
-    const saved = localStorage.getItem("view-mode");
-    return saved === "tree" || saved === "list" ? "tree" : "folder";
-  });
   const [data, setData] = React.useState<SemesterData | null>(null);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<boolean>(false);
   const [searchQuery, setSearchQuery] = React.useState<string>("");
-  const [explorerPath, setExplorerPath] = React.useState<ExplorerLevel[]>([]);
   const [selectedPaths, setSelectedPaths] = React.useState<Set<string>>(
     () => new Set()
   );
@@ -119,19 +96,6 @@ export function HomePage() {
       .then((json) => {
         if (!active) return;
         setData(json);
-        const rootItems: ExplorerItem[] = CATEGORIES.map((cat) => ({
-          type: "dir",
-          name: cat.title,
-          path: cat.id,
-          categoryIcon: cat.icon,
-          children: json[cat.id] || [],
-        }));
-        setExplorerPath([
-          {
-            name: `${program.toUpperCase()} ${semester.toUpperCase()} SEMESTER`,
-            items: rootItems,
-          },
-        ]);
       })
       .catch((err) => {
         console.error(err);
@@ -145,31 +109,6 @@ export function HomePage() {
       active = false;
     };
   }, [program, semester]);
-
-  const handleViewChange = (mode: ViewMode) => {
-    setViewMode(mode);
-    localStorage.setItem("view-mode", mode);
-  };
-
-  const handleOpenFolder = (folder: ExplorerItem) => {
-    if (folder.type !== "dir") return;
-    setExplorerPath((prev) => [
-      ...prev,
-      { name: folder.name, items: folder.children || [] },
-    ]);
-    setSearchQuery("");
-  };
-
-  const handleUp = () => {
-    if (explorerPath.length > 1) {
-      setExplorerPath((prev) => prev.slice(0, -1));
-    }
-  };
-
-  const handleBreadcrumbClick = (idx: number) => {
-    setExplorerPath((prev) => prev.slice(0, idx + 1));
-    setSearchQuery("");
-  };
 
   const handleToggleFiles = React.useCallback(
     (paths: string[], select: boolean) => {
@@ -218,11 +157,6 @@ export function HomePage() {
     } finally {
       setZippingSelected(false);
     }
-  };
-
-  const currentLevel: ExplorerLevel = explorerPath[explorerPath.length - 1] || {
-    name: `${semester.toUpperCase()} SEMESTER`,
-    items: [],
   };
 
   const footerUpdated = data?.metadata?.lastUpdated
@@ -310,172 +244,27 @@ export function HomePage() {
 
         <Separator />
 
-        {/* Toolbar: Breadcrumbs + Search + View Switcher */}
-        <div className="flex flex-col gap-3">
-          {/* Breadcrumb Bar */}
-          <div className="flex items-center gap-2 w-full rounded-lg border bg-muted/30 px-2.5 py-1.5">
-            {viewMode === "folder" && (
-              <>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleUp}
-                      disabled={explorerPath.length <= 1}
-                      aria-label="Up to parent folder"
-                      className="size-6 shrink-0"
-                    >
-                      <ArrowUp className="size-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Up to parent folder</TooltipContent>
-                </Tooltip>
-                <Separator orientation="vertical" className="h-4" />
-              </>
-            )}
-
+        {/* Toolbar: Breadcrumbs + Search + Expand All */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 flex-1 min-w-0 rounded-lg border bg-muted/30 px-3 py-1.5">
             <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
               <BreadcrumbList className="flex-nowrap whitespace-nowrap text-xs sm:text-sm">
-                {viewMode === "folder" ? (
-                  (() => {
-                    const isSearching = Boolean(searchQuery.trim());
-                    const shouldCollapse = explorerPath.length > 3 || (isSearching && explorerPath.length > 2);
-
-                    if (!shouldCollapse) {
-                      return explorerPath.map((level, idx) => {
-                        const isFirst = idx === 0;
-                        const isLast = idx === explorerPath.length - 1;
-                        return (
-                          <React.Fragment key={`${level.name}-${idx}`}>
-                            <BreadcrumbItem className="min-w-0">
-                              {isLast && !isSearching ? (
-                                <BreadcrumbPage className="inline-flex items-center gap-1.5 truncate max-w-[200px] sm:max-w-[280px]">
-                                  {isFirst && <Home className="size-3.5 shrink-0" />}
-                                  <span className="truncate">{level.name}</span>
-                                </BreadcrumbPage>
-                              ) : (
-                                <BreadcrumbLink asChild>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleBreadcrumbClick(idx)}
-                                    className="inline-flex items-center gap-1.5 hover:text-foreground truncate max-w-[160px] sm:max-w-[220px]"
-                                  >
-                                    {isFirst && <Home className="size-3.5 shrink-0" />}
-                                    <span className="truncate">{level.name}</span>
-                                  </button>
-                                </BreadcrumbLink>
-                              )}
-                            </BreadcrumbItem>
-                            {!isLast && <BreadcrumbSeparator />}
-                          </React.Fragment>
-                        );
-                      });
-                    }
-
-                    // Collapsed: First > ... (Dropdown) > Last 2 (or Last 1 if searching)
-                    const tailCount = isSearching ? 1 : 2;
-                    const splitIdx = explorerPath.length - tailCount;
-                    const hiddenLevels = explorerPath.slice(1, splitIdx);
-                    const tailLevels = explorerPath.slice(splitIdx);
-
-                    return (
-                      <>
-                        <BreadcrumbItem className="shrink-0">
-                          <BreadcrumbLink asChild>
-                            <button
-                              type="button"
-                              onClick={() => handleBreadcrumbClick(0)}
-                              className="inline-flex items-center gap-1.5 hover:text-foreground"
-                            >
-                              <Home className="size-3.5 shrink-0" />
-                              <span className="hidden sm:inline">{explorerPath[0].name}</span>
-                            </button>
-                          </BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-
-                        <BreadcrumbItem className="shrink-0">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              className="flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                              aria-label="Show collapsed folders"
-                            >
-                              <BreadcrumbEllipsis className="size-6" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start">
-                              {hiddenLevels.map((lvl, hiddenIdx) => {
-                                const realIdx = hiddenIdx + 1;
-                                return (
-                                  <DropdownMenuItem
-                                    key={`${lvl.name}-${realIdx}`}
-                                    onSelect={() => handleBreadcrumbClick(realIdx)}
-                                  >
-                                    <Folder className="size-3.5 text-muted-foreground" />
-                                    <span>{lvl.name}</span>
-                                  </DropdownMenuItem>
-                                );
-                              })}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-
-                        {tailLevels.map((level, tIdx) => {
-                          const realIdx = splitIdx + tIdx;
-                          const isLast = realIdx === explorerPath.length - 1;
-                          return (
-                            <React.Fragment key={`${level.name}-${realIdx}`}>
-                              <BreadcrumbItem className="min-w-0">
-                                {isLast && !isSearching ? (
-                                  <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
-                                    {level.name}
-                                  </BreadcrumbPage>
-                                ) : (
-                                  <BreadcrumbLink asChild>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleBreadcrumbClick(realIdx)}
-                                      className="hover:text-foreground truncate max-w-[140px] sm:max-w-[200px]"
-                                    >
-                                      {level.name}
-                                    </button>
-                                  </BreadcrumbLink>
-                                )}
-                              </BreadcrumbItem>
-                              {!isLast && <BreadcrumbSeparator />}
-                            </React.Fragment>
-                          );
-                        })}
-                      </>
-                    );
-                  })()
-                ) : (
-                  <>
-                    <BreadcrumbItem>
-                      <BreadcrumbLink asChild>
-                        <button
-                          type="button"
-                          onClick={() => handleViewChange("folder")}
-                          className="inline-flex items-center gap-1.5 hover:text-foreground"
-                        >
-                          <Home className="size-3.5 shrink-0" />
-                          <span>{semester.toUpperCase()} SEMESTER</span>
-                        </button>
-                      </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>Tree View</BreadcrumbPage>
-                    </BreadcrumbItem>
-                  </>
-                )}
+                <BreadcrumbItem className="shrink-0">
+                  <BreadcrumbPage className="inline-flex items-center gap-1.5">
+                    <Home className="size-3.5 shrink-0" />
+                    <span>{program.toUpperCase()}</span>
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem className="shrink-0">
+                  <BreadcrumbPage>{semester.toUpperCase()} SEMESTER</BreadcrumbPage>
+                </BreadcrumbItem>
 
                 {searchQuery.trim() && (
                   <>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem className="min-w-0">
-                      <BreadcrumbPage className="truncate max-w-[150px] sm:max-w-[220px]">
+                      <BreadcrumbPage className="truncate max-w-[180px] sm:max-w-[260px]">
                         Search: &ldquo;{searchQuery.trim()}&rdquo;
                       </BreadcrumbPage>
                     </BreadcrumbItem>
@@ -485,9 +274,8 @@ export function HomePage() {
             </Breadcrumb>
           </div>
 
-          {/* Search + View Switcher Row */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="relative flex-1">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative flex-1 sm:w-64">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
               <Input
                 type="search"
@@ -509,57 +297,37 @@ export function HomePage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {viewMode === "tree" && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() =>
-                        setExpandAllSignal((prev) => ({
-                          open: !prev.open,
-                          version: prev.version + 1,
-                        }))
-                      }
-                      aria-label={
-                        expandAllSignal.open
-                          ? "Collapse all folders"
-                          : "Expand all folders"
-                      }
-                      className="size-9 shrink-0"
-                    >
-                      {expandAllSignal.open ? (
-                        <ChevronsDownUp className="size-4" />
-                      ) : (
-                        <ChevronsUpDown className="size-4" />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {expandAllSignal.open
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() =>
+                    setExpandAllSignal((prev) => ({
+                      open: !prev.open,
+                      version: prev.version + 1,
+                    }))
+                  }
+                  aria-label={
+                    expandAllSignal.open
                       ? "Collapse all folders"
-                      : "Expand all folders"}
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              <Tabs
-                value={viewMode}
-                onValueChange={(v) => handleViewChange(v as ViewMode)}
-              >
-                <TabsList className="h-9">
-                  <TabsTrigger value="folder" className="gap-1.5 text-xs px-2.5">
-                    <Folder className="size-3.5" />
-                    <span>Folder</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="tree" className="gap-1.5 text-xs px-2.5">
-                    <ListTree className="size-3.5" />
-                    <span>Tree</span>
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
+                      : "Expand all folders"
+                  }
+                  className="size-9 shrink-0"
+                >
+                  {expandAllSignal.open ? (
+                    <ChevronsDownUp className="size-4" />
+                  ) : (
+                    <ChevronsUpDown className="size-4" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {expandAllSignal.open
+                  ? "Collapse all folders"
+                  : "Expand all folders"}
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
@@ -640,33 +408,20 @@ export function HomePage() {
           <>
             <AnimatePresence mode="wait">
               <motion.div
-                key={`${program}-${semester}-${viewMode}-${currentLevel.name}`}
+                key={`${program}-${semester}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16 }}
               >
-                {viewMode === "folder" ? (
-                  <FolderExplorerView
-                    semester={semester}
-                    currentLevel={currentLevel}
-                    isRoot={explorerPath.length <= 1}
-                    data={data}
-                    searchQuery={searchQuery}
-                    selectedPaths={selectedPaths}
-                    onToggleFiles={handleToggleFiles}
-                    onOpenFolder={handleOpenFolder}
-                  />
-                ) : (
-                  <TreeExplorerView
-                    semester={semester}
-                    data={data}
-                    searchQuery={searchQuery}
-                    expandAllSignal={expandAllSignal}
-                    selectedPaths={selectedPaths}
-                    onToggleFiles={handleToggleFiles}
-                  />
-                )}
+                <TreeExplorerView
+                  semester={semester}
+                  data={data}
+                  searchQuery={searchQuery}
+                  expandAllSignal={expandAllSignal}
+                  selectedPaths={selectedPaths}
+                  onToggleFiles={handleToggleFiles}
+                />
               </motion.div>
             </AnimatePresence>
             <NoticeBanner

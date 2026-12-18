@@ -60,7 +60,7 @@ export function ThemeToggle() {
         );
         return anim.finished;
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   return (

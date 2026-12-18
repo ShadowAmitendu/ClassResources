@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "lastUpdated": "November 29, 2026"
+    "lastUpdated": "December 18, 2026"
   },
   "syllabus": [
     {
@@ -53,6 +53,30 @@
           "url": "bca/semesters/2nd/notes/1. Basics of Web Design Using HTML5, CSS3, JavaScript/BCAC102_Module6_Notes.pdf"
         }
       ]
+    },
+    {
+      "type": "dir",
+      "name": "2. Computer Architecture",
+      "path": "bca/semesters/2nd/notes/2. Computer Architecture",
+      "children": []
+    },
+    {
+      "type": "dir",
+      "name": "3. Basic Mathematics & Statistics",
+      "path": "bca/semesters/2nd/notes/3. Basic Mathematics & Statistics",
+      "children": []
+    },
+    {
+      "type": "dir",
+      "name": "4. Organizational Behaviour",
+      "path": "bca/semesters/2nd/notes/4. Organizational Behaviour",
+      "children": []
+    },
+    {
+      "type": "dir",
+      "name": "5. English & Professional Communication",
+      "path": "bca/semesters/2nd/notes/5. English & Professional Communication",
+      "children": []
     }
   ],
   "assignments": [],
