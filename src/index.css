@@ -124,3 +124,9 @@
 ::view-transition-new(root) {
   z-index: 9999;
 }
+
+/* Prevent Radix / react-remove-scroll from shifting content when html has overflow-y: scroll */
+body[data-scroll-locked] {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
