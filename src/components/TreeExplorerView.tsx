@@ -4,10 +4,13 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
   Folder,
   FolderOpen,
   Inbox,
   Loader2,
+  Pin,
+  PinOff,
   Square,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +30,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { getFileMeta, resolveAssetUrl } from "@/lib/resources";
+import { formatBytes, getFileMeta, resolveAssetUrl } from "@/lib/resources";
 import {
   tokenizeSearchQuery,
   type ProjectedCategory,
@@ -40,18 +43,24 @@ interface TreeExplorerViewProps {
   categories: ProjectedCategory[];
   searchQuery?: string;
   downloadingKey: string | null;
+  pinnedPaths?: Set<string>;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
   onDownloadCategory: (categoryId: CategoryId, files: ResourceFile[]) => void;
   onDownloadFolder: (folderName: string, filePaths: string[]) => void;
+  onPreviewFile?: (file: ResourceFile) => void;
+  onTogglePin?: (file: ResourceFile) => void;
 }
 
 interface TreeNodeProps {
   node: ProjectedNode;
   searchTokens: string[];
+  pinnedPaths?: Set<string>;
   onToggleFolder: (path: string) => void;
   onToggleFiles: (paths: string[], select: boolean) => void;
   onDownloadFolder: (folderName: string, filePaths: string[]) => void;
+  onPreviewFile?: (file: ResourceFile) => void;
+  onTogglePin?: (file: ResourceFile) => void;
 }
 
 function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
@@ -84,14 +93,19 @@ function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
 function TreeNode({
   node,
   searchTokens,
+  pinnedPaths,
   onToggleFolder,
   onToggleFiles,
   onDownloadFolder,
+  onPreviewFile,
+  onTogglePin,
 }: TreeNodeProps) {
   if (node.type === "file") {
     const meta = getFileMeta(node.file.name);
     const FileIcon = meta.Icon;
     const fileUrl = resolveAssetUrl(node.file.url);
+    const sizeLabel = formatBytes(node.file.size);
+    const isPinned = pinnedPaths?.has(node.file.path) ?? false;
 
     const handleCopyLink = async () => {
       try {
@@ -133,13 +147,16 @@ function TreeNode({
                   {node.selected ? "Deselect file" : "Select file"}
                 </TooltipContent>
               </Tooltip>
-              <a
+              <button
+                type="button"
                 role="treeitem"
-                href={fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() =>
+                  onPreviewFile
+                    ? onPreviewFile(node.file)
+                    : window.open(fileUrl, "_blank", "noopener,noreferrer")
+                }
                 title={node.file.name}
-                className="flex flex-1 min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                className="flex flex-1 min-w-0 items-center gap-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
               >
                 <FileIcon
                   className={cn("size-4 shrink-0", meta.colorClass)}
@@ -149,32 +166,68 @@ function TreeNode({
                 <span className="truncate flex-1">
                   <HighlightText text={node.file.name} tokens={searchTokens} />
                 </span>
-                <span className="flex items-center gap-2 shrink-0">
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] px-1.5 py-0 hidden sm:inline-flex font-normal"
-                  >
-                    {meta.ext}
-                  </Badge>
+              </button>
+              <span className="flex items-center gap-2 shrink-0">
+                {sizeLabel && (
+                  <span className="hidden md:inline text-[11px] text-muted-foreground tabular-nums">
+                    {sizeLabel}
+                  </span>
+                )}
+                <Badge
+                  variant="outline"
+                  className="text-[10px] px-1.5 py-0 hidden sm:inline-flex font-normal"
+                >
+                  {meta.ext}
+                </Badge>
+                {onTogglePin && (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className="inline-flex">
-                        <Download className="size-3.5 text-muted-foreground opacity-75 group-hover:opacity-100 group-hover:text-foreground transition-all" />
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onTogglePin(node.file)}
+                        aria-label={isPinned ? `Unpin ${node.file.name}` : `Pin ${node.file.name}`}
+                        className={cn(
+                          "inline-flex items-center justify-center rounded-xs p-0.5 transition-colors cursor-pointer",
+                          isPinned
+                            ? "text-primary"
+                            : "text-muted-foreground opacity-70 hover:opacity-100 hover:text-foreground"
+                        )}
+                      >
+                        <Pin className="size-3.5" fill={isPinned ? "currentColor" : "none"} />
+                      </button>
                     </TooltipTrigger>
-                    <TooltipContent>Open or download file</TooltipContent>
+                    <TooltipContent>{isPinned ? "Unpin file" : "Pin file"}</TooltipContent>
                   </Tooltip>
-                </span>
-              </a>
+                )}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <a
+                      href={fileUrl}
+                      download={node.file.name}
+                      aria-label={`Download ${node.file.name}`}
+                      className="inline-flex items-center justify-center rounded-xs p-0.5 text-muted-foreground opacity-75 hover:opacity-100 hover:text-foreground transition-all"
+                    >
+                      <Download className="size-3.5" />
+                    </a>
+                  </TooltipTrigger>
+                  <TooltipContent>Download {node.file.name}</TooltipContent>
+                </Tooltip>
+              </span>
             </div>
           </div>
         </ContextMenuTrigger>
         <ContextMenuContent>
+          {onPreviewFile && (
+            <ContextMenuItem onSelect={() => onPreviewFile(node.file)}>
+              <Eye className="size-4 text-muted-foreground" />
+              <span>Quick preview</span>
+            </ContextMenuItem>
+          )}
           <ContextMenuItem
             onSelect={() => window.open(fileUrl, "_blank", "noopener,noreferrer")}
           >
             <ExternalLink className="size-4 text-muted-foreground" />
-            <span>Open file</span>
+            <span>Open in new tab</span>
           </ContextMenuItem>
           <ContextMenuItem onSelect={handleDownloadSingle}>
             <Download className="size-4 text-muted-foreground" />
@@ -184,6 +237,16 @@ function TreeNode({
             <Copy className="size-4 text-muted-foreground" />
             <span>Copy link</span>
           </ContextMenuItem>
+          {onTogglePin && (
+            <ContextMenuItem onSelect={() => onTogglePin(node.file)}>
+              {isPinned ? (
+                <PinOff className="size-4 text-muted-foreground" />
+              ) : (
+                <Pin className="size-4 text-muted-foreground" />
+              )}
+              <span>{isPinned ? "Unpin" : "Pin"}</span>
+            </ContextMenuItem>
+          )}
           <ContextMenuSeparator />
           <ContextMenuItem
             onSelect={() => onToggleFiles([node.file.path], !node.selected)}
@@ -286,9 +349,12 @@ function TreeNode({
                         key={child.type === "file" ? child.file.path : child.path}
                         node={child}
                         searchTokens={searchTokens}
+                        pinnedPaths={pinnedPaths}
                         onToggleFolder={onToggleFolder}
                         onToggleFiles={onToggleFiles}
                         onDownloadFolder={onDownloadFolder}
+                        onPreviewFile={onPreviewFile}
+                        onTogglePin={onTogglePin}
                       />
                     ))}
                   </div>
@@ -345,10 +411,13 @@ export function TreeExplorerView({
   categories,
   searchQuery = "",
   downloadingKey,
+  pinnedPaths,
   onToggleFolder,
   onToggleFiles,
   onDownloadCategory,
   onDownloadFolder,
+  onPreviewFile,
+  onTogglePin,
 }: TreeExplorerViewProps) {
   const searchTokens = tokenizeSearchQuery(searchQuery);
   return (
@@ -440,9 +509,12 @@ export function TreeExplorerView({
                       key={node.type === "file" ? node.file.path : node.path}
                       node={node}
                       searchTokens={searchTokens}
+                      pinnedPaths={pinnedPaths}
                       onToggleFolder={onToggleFolder}
                       onToggleFiles={onToggleFiles}
                       onDownloadFolder={onDownloadFolder}
+                      onPreviewFile={onPreviewFile}
+                      onTogglePin={onTogglePin}
                     />
                   ))}
                 </div>

@@ -21,6 +21,7 @@ export interface ResourceFile {
   name: string;
   path: string;
   url: string;
+  size?: number;
 }
 
 export interface ResourceDir {

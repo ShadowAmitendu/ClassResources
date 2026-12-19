@@ -1,14 +1,18 @@
 import * as React from "react";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
+  Globe,
   Loader2,
   Search,
+  Share2,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -29,19 +33,157 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TreeExplorerView } from "@/components/TreeExplorerView";
+import { FilePreviewModal } from "@/components/FilePreviewModal";
 import { NoticeBanner } from "@/components/NoticeBanner";
-import { PROGRAMS, SEMESTERS } from "@/lib/resources";
-import { useResourceExplorer } from "@/lib/tree-explorer";
-import type { ProgramId, SemesterId } from "@/types/resources";
+import { PinnedSection } from "@/components/PinnedSection";
+import { TreeExplorerView } from "@/components/TreeExplorerView";
+import { useStudyBookmarks, type SavedFileEntry } from "@/hooks/useStudyBookmarks";
+import {
+  PROGRAMS,
+  SEMESTERS,
+  formatBytes,
+  getFileMeta,
+} from "@/lib/resources";
+import {
+  useGlobalSearch,
+  useResourceExplorer,
+} from "@/lib/tree-explorer";
+import type { ProgramId, ResourceFile, SemesterId } from "@/types/resources";
+
+const LAST_STATE_KEY = "class-resources-last-view";
+
+function isValidProgram(val: string | null): val is ProgramId {
+  return PROGRAMS.some((p) => p.id === val);
+}
+
+function isValidSemester(val: string | null): val is SemesterId {
+  return SEMESTERS.some((s) => s.id === val);
+}
+
+function readLastView(): { program: ProgramId; semester: SemesterId } {
+  try {
+    const raw = localStorage.getItem(LAST_STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { program?: string; semester?: string };
+      const p = parsed.program ?? null;
+      const s = parsed.semester ?? null;
+      return {
+        program: isValidProgram(p) ? p : "bca",
+        semester: isValidSemester(s) ? s : "7th",
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { program: "bca", semester: "7th" };
+}
 
 export function HomePage() {
-  const [program, setProgram] = React.useState<ProgramId>("bca");
-  const [semester, setSemester] = React.useState<SemesterId>("7th");
-  const [searchQuery, setSearchQuery] = React.useState<string>("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialLast = React.useMemo(() => readLastView(), []);
+
+  const urlProgram = searchParams.get("program");
+  const urlSemester = searchParams.get("sem");
+  const urlQuery = searchParams.get("q") ?? "";
+
+  const program: ProgramId = isValidProgram(urlProgram)
+    ? urlProgram
+    : initialLast.program;
+  const semester: SemesterId = isValidSemester(urlSemester)
+    ? urlSemester
+    : initialLast.semester;
+  const searchQuery = urlQuery;
+
+  const [globalSearch, setGlobalSearch] = React.useState(false);
+  const [previewFile, setPreviewFile] = React.useState<ResourceFile | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   const explorer = useResourceExplorer(program, semester, searchQuery);
+  const global = useGlobalSearch(program, searchQuery, globalSearch);
+  const bookmarks = useStudyBookmarks();
+
+  const updateParams = React.useCallback(
+    (next: { program?: ProgramId; sem?: SemesterId; q?: string }) => {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          const nextProg = next.program ?? program;
+          const nextSem = next.sem ?? semester;
+          const nextQ = next.q !== undefined ? next.q : searchQuery;
+
+          params.set("program", nextProg);
+          params.set("sem", nextSem);
+          if (nextQ.trim()) {
+            params.set("q", nextQ);
+          } else {
+            params.delete("q");
+          }
+          return params;
+        },
+        { replace: true }
+      );
+    },
+    [program, semester, searchQuery, setSearchParams]
+  );
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(
+        LAST_STATE_KEY,
+        JSON.stringify({ program, semester })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [program, semester]);
+
+  const setSearchQuery = React.useCallback(
+    (q: string) => {
+      updateParams({ q });
+    },
+    [updateParams]
+  );
+
+  const handlePreviewFile = React.useCallback(
+    (file: ResourceFile, overrideProgram?: ProgramId, overrideSemester?: SemesterId) => {
+      setPreviewFile(file);
+      bookmarks.recordRecent(
+        file,
+        overrideProgram ?? program,
+        overrideSemester ?? semester
+      );
+    },
+    [bookmarks, program, semester]
+  );
+
+  const handlePreviewSaved = React.useCallback(
+    (entry: SavedFileEntry) => {
+      const file: ResourceFile = {
+        type: "file",
+        name: entry.name,
+        path: entry.path,
+        url: entry.url,
+        size: entry.size,
+      };
+      handlePreviewFile(file, entry.program, entry.semester);
+    },
+    [handlePreviewFile]
+  );
+
+  const handleShareLink = React.useCallback(async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("program", program);
+    url.searchParams.set("sem", semester);
+    if (searchQuery.trim()) url.searchParams.set("q", searchQuery);
+    else url.searchParams.delete("q");
+
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      toast.success("Semester link copied to clipboard");
+    } catch {
+      toast.error("Could not copy link");
+    }
+  }, [program, semester, searchQuery]);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -59,6 +201,8 @@ export function HomePage() {
         searchInputRef.current?.select();
         return;
       }
+
+      if (previewFile) return;
 
       if (e.key === "Escape") {
         if (document.activeElement === searchInputRef.current) {
@@ -96,8 +240,7 @@ export function HomePage() {
 
       if (lower === "p") {
         e.preventDefault();
-        setProgram((prev) => (prev === "bca" ? "bba" : "bca"));
-        setSearchQuery("");
+        updateParams({ program: program === "bca" ? "bba" : "bca", q: "" });
         return;
       }
 
@@ -110,23 +253,20 @@ export function HomePage() {
       const semIndex = Number(e.key) - 1;
       if (semIndex >= 0 && semIndex < SEMESTERS.length) {
         e.preventDefault();
-        setSemester(SEMESTERS[semIndex].id);
-        setSearchQuery("");
+        updateParams({ sem: SEMESTERS[semIndex].id, q: "" });
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [searchQuery, explorer]);
+  }, [searchQuery, explorer, previewFile, program, updateParams]);
 
   const handleProgramChange = (val: string) => {
-    setProgram(val as ProgramId);
-    setSearchQuery("");
+    updateParams({ program: val as ProgramId, q: "" });
   };
 
   const handleSemesterChange = (val: string) => {
-    setSemester(val as SemesterId);
-    setSearchQuery("");
+    updateParams({ sem: val as SemesterId, q: "" });
   };
 
   const footerUpdated = explorer.lastUpdated
@@ -160,6 +300,20 @@ export function HomePage() {
               <Badge variant="secondary" className="font-mono text-xs">
                 {program.toUpperCase()} · {semester.toUpperCase()} SEM
               </Badge>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={handleShareLink}
+                    aria-label="Copy link to current semester"
+                    className="size-7"
+                  >
+                    <Share2 className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Copy shareable link</TooltipContent>
+              </Tooltip>
             </div>
             <p className="text-sm text-muted-foreground">
               Browse {program.toUpperCase()} syllabus, lecture notes, assignments, and past question papers.
@@ -276,6 +430,26 @@ export function HomePage() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                size="sm"
+                variant={globalSearch ? "default" : "outline"}
+                onClick={() => setGlobalSearch((prev) => !prev)}
+                aria-pressed={globalSearch}
+                className="h-9 px-2.5 text-xs shrink-0"
+              >
+                <Globe className="size-3.5" />
+                <span className="hidden sm:inline">All sems</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {globalSearch
+                ? `Searching all ${program.toUpperCase()} semesters`
+                : `Search across all ${program.toUpperCase()} semesters`}
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
                 size="icon"
                 onClick={explorer.toggleExpandAll}
                 aria-label={
@@ -316,6 +490,11 @@ export function HomePage() {
                   <span className="font-medium">
                     file{explorer.selectedPaths.size === 1 ? "" : "s"} selected
                   </span>
+                  {explorer.selectedTotalSize > 0 && (
+                    <span className="hidden sm:inline text-xs text-muted-foreground tabular-nums">
+                      · {formatBytes(explorer.selectedTotalSize)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Tooltip>
@@ -357,8 +536,94 @@ export function HomePage() {
           )}
         </AnimatePresence>
 
-        {/* Main Content */}
-        {explorer.loading ? (
+        {/* Pinned & Recently Viewed */}
+        <PinnedSection
+          pins={bookmarks.pins}
+          recents={bookmarks.recents}
+          onPreviewFile={handlePreviewSaved}
+          onUnpin={(file) => bookmarks.togglePin(file, program, semester)}
+          onClearRecents={bookmarks.clearRecents}
+        />
+
+        {/* Cross-Semester Global Search Results */}
+        {globalSearch && searchQuery.trim() ? (
+          <div className="rounded-lg border bg-card overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b bg-muted/20 px-4 py-2.5">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <Globe className="size-4 text-primary" />
+                <span>
+                  All {program.toUpperCase()} semesters
+                </span>
+                <Badge variant="secondary" className="text-[11px] font-normal">
+                  {global.results.length}
+                </Badge>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setGlobalSearch(false)}
+                className="h-7 px-2.5 text-xs"
+              >
+                Current sem only
+              </Button>
+            </div>
+            {global.loading ? (
+              <div className="p-4 space-y-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            ) : global.results.length === 0 ? (
+              <div className="p-6 text-center text-sm text-muted-foreground">
+                No matching files found across {program.toUpperCase()} semesters.
+              </div>
+            ) : (
+              <div className="divide-y">
+                {global.results.slice(0, 50).map((hit) => {
+                  const meta = getFileMeta(hit.file.name);
+                  const FileIcon = meta.Icon;
+                  const sizeStr = formatBytes(hit.file.size);
+                  return (
+                    <div
+                      key={`${hit.semester}:${hit.file.path}`}
+                      className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted/40 transition-colors"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handlePreviewFile(hit.file, program, hit.semester)
+                        }
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+                      >
+                        <FileIcon className={`size-4 shrink-0 ${meta.colorClass}`} />
+                        <span className="truncate font-medium">
+                          {hit.file.name}
+                        </span>
+                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {sizeStr && (
+                          <span className="hidden sm:inline text-[11px] text-muted-foreground tabular-nums">
+                            {sizeStr}
+                          </span>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            updateParams({ sem: hit.semester });
+                            setGlobalSearch(false);
+                          }}
+                          className="h-6 px-2 text-[11px]"
+                        >
+                          {hit.semester.toUpperCase()} · {hit.categoryTitle}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : explorer.loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
               <Skeleton key={n} className="h-28 w-full rounded-lg" />
@@ -387,10 +652,15 @@ export function HomePage() {
                     categories={explorer.categories}
                     searchQuery={searchQuery}
                     downloadingKey={explorer.downloadingKey}
+                    pinnedPaths={bookmarks.pinnedPaths}
                     onToggleFolder={explorer.toggleFolder}
                     onToggleFiles={explorer.toggleFiles}
                     onDownloadCategory={explorer.downloadCategory}
                     onDownloadFolder={explorer.downloadFolder}
+                    onPreviewFile={(file) => handlePreviewFile(file)}
+                    onTogglePin={(file) =>
+                      bookmarks.togglePin(file, program, semester)
+                    }
                   />
                 </motion.div>
               </AnimatePresence>
@@ -403,6 +673,15 @@ export function HomePage() {
           </>
         )}
       </div>
+
+      <FilePreviewModal
+        file={previewFile}
+        filesList={explorer.allFiles}
+        isPinned={previewFile ? bookmarks.pinnedPaths.has(previewFile.path) : false}
+        onClose={() => setPreviewFile(null)}
+        onSelectFile={(f) => handlePreviewFile(f)}
+        onTogglePin={(f) => bookmarks.togglePin(f, program, semester)}
+      />
     </Layout>
   );
 }

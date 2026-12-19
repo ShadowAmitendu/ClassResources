@@ -2,7 +2,9 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   CATEGORIES,
+  SEMESTERS,
   downloadResourcesZip,
+  flattenFiles,
   loadSemesterIndex,
 } from "@/lib/resources";
 import type {
@@ -375,16 +377,29 @@ export function useResourceExplorer(
     [projection.allFiles, semester, runZipDownload]
   );
 
+  const selectedTotalSize = React.useMemo(() => {
+    if (selectedPaths.size === 0) return 0;
+    let total = 0;
+    for (const f of projection.allFiles) {
+      if (selectedPaths.has(f.path) && typeof f.size === "number") {
+        total += f.size;
+      }
+    }
+    return total;
+  }, [projection.allFiles, selectedPaths]);
+
   return {
     data,
     loading,
     error,
     lastUpdated: data?.metadata?.lastUpdated,
     categories: projection.categories,
+    allFiles: projection.allFiles,
     totalFiles: projection.allFiles.length,
     matchCount: projection.matchCount,
     allExpanded,
     selectedPaths,
+    selectedTotalSize,
     downloadingKey,
     toggleFolder,
     toggleExpandAll,
@@ -394,4 +409,84 @@ export function useResourceExplorer(
     downloadCategory,
     downloadFolder,
   };
+}
+
+export interface GlobalSearchHit {
+  semester: SemesterId;
+  semesterLabel: string;
+  categoryTitle: string;
+  file: ResourceFile;
+}
+
+export function useGlobalSearch(
+  program: ProgramId,
+  searchQuery: string,
+  enabled: boolean
+) {
+  const [cache, setCache] = React.useState<
+    Partial<Record<ProgramId, Partial<Record<SemesterId, SemesterData>>>>
+  >({});
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!enabled) return;
+    const cachedProg = cache[program];
+    if (cachedProg && Object.keys(cachedProg).length === SEMESTERS.length) {
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
+    Promise.all(
+      SEMESTERS.map(async (sem) => {
+        const data = await loadSemesterIndex(program, sem.id);
+        return [sem.id, data] as const;
+      })
+    )
+      .then((entries) => {
+        if (!active) return;
+        const nextProg: Partial<Record<SemesterId, SemesterData>> = {};
+        for (const [semId, data] of entries) {
+          nextProg[semId] = data;
+        }
+        setCache((prev) => ({ ...prev, [program]: nextProg }));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [enabled, program, cache]);
+
+  const results = React.useMemo(() => {
+    if (!enabled) return [];
+    const tokens = tokenizeSearchQuery(searchQuery);
+    if (tokens.length === 0) return [];
+    const progData = cache[program];
+    if (!progData) return [];
+
+    const hits: GlobalSearchHit[] = [];
+    for (const sem of SEMESTERS) {
+      const semData = progData[sem.id];
+      if (!semData) continue;
+      for (const cat of CATEGORIES) {
+        const files = flattenFiles(semData[cat.id] || []);
+        for (const file of files) {
+          if (matchesTokens(tokens, file.name, file.path, cat.title, sem.label)) {
+            hits.push({
+              semester: sem.id,
+              semesterLabel: sem.label,
+              categoryTitle: cat.title,
+              file,
+            });
+          }
+        }
+      }
+    }
+    return hits;
+  }, [enabled, searchQuery, cache, program]);
+
+  return { loading, results };
 }

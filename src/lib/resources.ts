@@ -1,5 +1,3 @@
-import JSZip from "jszip";
-import { saveAs } from "file-saver";
 import {
   FileText,
   FileSpreadsheet,
@@ -119,8 +117,23 @@ export interface ResourceAdapters {
 }
 
 const defaultFetchAdapter: FetchAdapter = (url) => fetch(url);
-const defaultSaveAdapter: SaveArchiveAdapter = (blob, filename) =>
+const defaultSaveAdapter: SaveArchiveAdapter = async (blob, filename) => {
+  const { saveAs } = await import("file-saver");
   saveAs(blob, filename);
+};
+
+export function formatBytes(bytes?: number): string {
+  if (bytes === undefined || bytes === null || Number.isNaN(bytes) || bytes < 0) {
+    return "";
+  }
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(mb >= 10 ? 1 : 2)} MB`;
+  const gb = mb / 1024;
+  return `${gb.toFixed(2)} GB`;
+}
 
 export function emptySemesterData(): SemesterData {
   return {
@@ -173,6 +186,7 @@ export async function downloadResourcesZip(
   const fetchResource = adapters.fetchResource ?? defaultFetchAdapter;
   const saveArchive = adapters.saveArchive ?? defaultSaveAdapter;
 
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   await Promise.all(
     files.map(async (f) => {

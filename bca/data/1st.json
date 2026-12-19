@@ -1,13 +1,14 @@
 {
   "metadata": {
-    "lastUpdated": "December 18, 2026"
+    "lastUpdated": "December 20, 2026"
   },
   "syllabus": [
     {
       "type": "file",
       "name": "BCA First Semester Syllabus 2023 - 2024.pdf",
       "path": "bca/semesters/1st/syllabus/BCA First Semester Syllabus 2023 - 2024.pdf",
-      "url": "bca/semesters/1st/syllabus/BCA First Semester Syllabus 2023 - 2024.pdf"
+      "url": "bca/semesters/1st/syllabus/BCA First Semester Syllabus 2023 - 2024.pdf",
+      "size": 546388
     }
   ],
   "notes": [
@@ -20,43 +21,50 @@
           "type": "file",
           "name": "BCAC102_Module1_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module1_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module1_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module1_Notes.pdf",
+          "size": 262740
         },
         {
           "type": "file",
           "name": "BCAC102_Module2_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module2_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module2_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module2_Notes.pdf",
+          "size": 273608
         },
         {
           "type": "file",
           "name": "BCAC102_Module3_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module3_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module3_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module3_Notes.pdf",
+          "size": 229534
         },
         {
           "type": "file",
           "name": "BCAC102_Module4_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module4_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module4_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module4_Notes.pdf",
+          "size": 267741
         },
         {
           "type": "file",
           "name": "BCAC102_Module5_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module5_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module5_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module5_Notes.pdf",
+          "size": 240669
         },
         {
           "type": "file",
           "name": "BCAC102_Module6_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module6_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module6_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module6_Notes.pdf",
+          "size": 262407
         },
         {
           "type": "file",
           "name": "BCAC102_Module7_Notes.pdf",
           "path": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module7_Notes.pdf",
-          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module7_Notes.pdf"
+          "url": "bca/semesters/1st/notes/1. Programming for Problem Solving using C Language/BCAC102_Module7_Notes.pdf",
+          "size": 216639
         }
       ]
     },
@@ -69,37 +77,43 @@
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module1.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module1.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module1.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module1.pdf",
+          "size": 290757
         },
         {
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module2.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module2.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module2.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module2.pdf",
+          "size": 201254
         },
         {
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module3.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module3.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module3.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module3.pdf",
+          "size": 221800
         },
         {
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module4.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module4.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module4.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module4.pdf",
+          "size": 247039
         },
         {
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module5.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module5.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module5.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module5.pdf",
+          "size": 206571
         },
         {
           "type": "file",
           "name": "Digital_Electronics_BCAC101_Module6.pdf",
           "path": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module6.pdf",
-          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module6.pdf"
+          "url": "bca/semesters/1st/notes/2. Digital Electronics/Digital_Electronics_BCAC101_Module6.pdf",
+          "size": 281991
         }
       ]
     },
@@ -112,25 +126,29 @@
           "type": "file",
           "name": "AECC101_Module1_Notes.pdf",
           "path": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module1_Notes.pdf",
-          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module1_Notes.pdf"
+          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module1_Notes.pdf",
+          "size": 155562
         },
         {
           "type": "file",
           "name": "AECC101_Module2_Notes.pdf",
           "path": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module2_Notes.pdf",
-          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module2_Notes.pdf"
+          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module2_Notes.pdf",
+          "size": 130391
         },
         {
           "type": "file",
           "name": "AECC101_Module3_Notes.pdf",
           "path": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module3_Notes.pdf",
-          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module3_Notes.pdf"
+          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module3_Notes.pdf",
+          "size": 128012
         },
         {
           "type": "file",
           "name": "AECC101_Module4_Notes.pdf",
           "path": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module4_Notes.pdf",
-          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module4_Notes.pdf"
+          "url": "bca/semesters/1st/notes/3. English & Professional Communication/AECC101_Module4_Notes.pdf",
+          "size": 145939
         }
       ]
     }

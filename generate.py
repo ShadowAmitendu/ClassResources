@@ -44,6 +44,7 @@ def scan(folder: Path):
                 "name": path.name,
                 "path": relative,
                 "url": relative,
+                "size": path.stat().st_size,
             })
     return entries
 

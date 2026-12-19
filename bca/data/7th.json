@@ -1,13 +1,14 @@
 {
   "metadata": {
-    "lastUpdated": "December 18, 2026"
+    "lastUpdated": "December 20, 2026"
   },
   "syllabus": [
     {
       "type": "file",
       "name": "BCA(H) Seventh Semester Syllabus 2023 - 2027.pdf",
       "path": "bca/semesters/7th/syllabus/BCA(H) Seventh Semester Syllabus 2023 - 2027.pdf",
-      "url": "bca/semesters/7th/syllabus/BCA(H) Seventh Semester Syllabus 2023 - 2027.pdf"
+      "url": "bca/semesters/7th/syllabus/BCA(H) Seventh Semester Syllabus 2023 - 2027.pdf",
+      "size": 651510
     }
   ],
   "notes": [
@@ -25,31 +26,36 @@
               "type": "file",
               "name": "ML Module 1.pdf",
               "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 1.pdf",
-              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 1.pdf"
+              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 1.pdf",
+              "size": 544437
             },
             {
               "type": "file",
               "name": "ML Module 2.pdf",
               "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 2.pdf",
-              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 2.pdf"
+              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 2.pdf",
+              "size": 380470
             },
             {
               "type": "file",
               "name": "ML Module 3.pdf",
               "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 3.pdf",
-              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 3.pdf"
+              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 3.pdf",
+              "size": 447984
             },
             {
               "type": "file",
               "name": "ML Module 4.pdf",
               "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 4.pdf",
-              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 4.pdf"
+              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 4.pdf",
+              "size": 366492
             },
             {
               "type": "file",
               "name": "ML Module 5.pdf",
               "path": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 5.pdf",
-              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 5.pdf"
+              "url": "bca/semesters/7th/notes/1. Machine Learning/Module wise Notes/ML Module 5.pdf",
+              "size": 405421
             }
           ]
         },
@@ -57,13 +63,15 @@
           "type": "file",
           "name": "Machine_Learning_Notes_04_08_2026.pdf",
           "path": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_04_08_2026.pdf",
-          "url": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_04_08_2026.pdf"
+          "url": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_04_08_2026.pdf",
+          "size": 67165
         },
         {
           "type": "file",
           "name": "Machine_Learning_Notes_05_08_2026.pdf",
           "path": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_05_08_2026.pdf",
-          "url": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_05_08_2026.pdf"
+          "url": "bca/semesters/7th/notes/1. Machine Learning/Machine_Learning_Notes_05_08_2026.pdf",
+          "size": 79759
         }
       ]
     },
@@ -81,37 +89,43 @@
               "type": "file",
               "name": "RM Module 1.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 1.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 1.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 1.pdf",
+              "size": 234295
             },
             {
               "type": "file",
               "name": "RM Module 2.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 2.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 2.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 2.pdf",
+              "size": 213160
             },
             {
               "type": "file",
               "name": "RM Module 3.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 3.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 3.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 3.pdf",
+              "size": 195173
             },
             {
               "type": "file",
               "name": "RM Module 4.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 4.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 4.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 4.pdf",
+              "size": 256656
             },
             {
               "type": "file",
               "name": "RM Module 5.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 5.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 5.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 5.pdf",
+              "size": 213262
             },
             {
               "type": "file",
               "name": "RM Module 6.pdf",
               "path": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 6.pdf",
-              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 6.pdf"
+              "url": "bca/semesters/7th/notes/2. Research Methedology/Module wise Compiled Notes/RM Module 6.pdf",
+              "size": 197247
             }
           ]
         },
@@ -119,7 +133,8 @@
           "type": "file",
           "name": "Research_Methodology_Notes_05_08_2026.pdf",
           "path": "bca/semesters/7th/notes/2. Research Methedology/Research_Methodology_Notes_05_08_2026.pdf",
-          "url": "bca/semesters/7th/notes/2. Research Methedology/Research_Methodology_Notes_05_08_2026.pdf"
+          "url": "bca/semesters/7th/notes/2. Research Methedology/Research_Methodology_Notes_05_08_2026.pdf",
+          "size": 51109
         }
       ]
     },
@@ -132,31 +147,36 @@
           "type": "file",
           "name": "Module 1.pdf",
           "path": "bca/semesters/7th/notes/3. CyberSecurity/Module 1.pdf",
-          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 1.pdf"
+          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 1.pdf",
+          "size": 279648
         },
         {
           "type": "file",
           "name": "Module 2.pdf",
           "path": "bca/semesters/7th/notes/3. CyberSecurity/Module 2.pdf",
-          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 2.pdf"
+          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 2.pdf",
+          "size": 236277
         },
         {
           "type": "file",
           "name": "Module 3.pdf",
           "path": "bca/semesters/7th/notes/3. CyberSecurity/Module 3.pdf",
-          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 3.pdf"
+          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 3.pdf",
+          "size": 195770
         },
         {
           "type": "file",
           "name": "Module 4.pdf",
           "path": "bca/semesters/7th/notes/3. CyberSecurity/Module 4.pdf",
-          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 4.pdf"
+          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 4.pdf",
+          "size": 225779
         },
         {
           "type": "file",
           "name": "Module 5.pdf",
           "path": "bca/semesters/7th/notes/3. CyberSecurity/Module 5.pdf",
-          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 5.pdf"
+          "url": "bca/semesters/7th/notes/3. CyberSecurity/Module 5.pdf",
+          "size": 193899
         }
       ]
     },
@@ -169,37 +189,43 @@
           "type": "file",
           "name": "CB Module 1.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 1.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 1.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 1.pdf",
+          "size": 164394
         },
         {
           "type": "file",
           "name": "CB Module 2.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 2.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 2.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 2.pdf",
+          "size": 166792
         },
         {
           "type": "file",
           "name": "CB Module 3.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 3.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 3.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 3.pdf",
+          "size": 150247
         },
         {
           "type": "file",
           "name": "CB Module 4.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 4.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 4.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 4.pdf",
+          "size": 178509
         },
         {
           "type": "file",
           "name": "CB Module 5.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 5.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 5.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 5.pdf",
+          "size": 150260
         },
         {
           "type": "file",
           "name": "CB Module 6.pdf",
           "path": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 6.pdf",
-          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 6.pdf"
+          "url": "bca/semesters/7th/notes/4. Consumer Behaviour/CB Module 6.pdf",
+          "size": 181154
         }
       ]
     },
@@ -212,25 +238,29 @@
           "type": "file",
           "name": "SM All Modules.pdf",
           "path": "bca/semesters/7th/notes/5. Strategic Management/SM All Modules.pdf",
-          "url": "bca/semesters/7th/notes/5. Strategic Management/SM All Modules.pdf"
+          "url": "bca/semesters/7th/notes/5. Strategic Management/SM All Modules.pdf",
+          "size": 190308
         },
         {
           "type": "file",
           "name": "SM Module 1.pdf",
           "path": "bca/semesters/7th/notes/5. Strategic Management/SM Module 1.pdf",
-          "url": "bca/semesters/7th/notes/5. Strategic Management/SM Module 1.pdf"
+          "url": "bca/semesters/7th/notes/5. Strategic Management/SM Module 1.pdf",
+          "size": 349898
         },
         {
           "type": "file",
           "name": "strategic_management.pdf",
           "path": "bca/semesters/7th/notes/5. Strategic Management/strategic_management.pdf",
-          "url": "bca/semesters/7th/notes/5. Strategic Management/strategic_management.pdf"
+          "url": "bca/semesters/7th/notes/5. Strategic Management/strategic_management.pdf",
+          "size": 176160
         },
         {
           "type": "file",
           "name": "Strategic_Management_Notes_04_08_2026.pdf",
           "path": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf",
-          "url": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf"
+          "url": "bca/semesters/7th/notes/5. Strategic Management/Strategic_Management_Notes_04_08_2026.pdf",
+          "size": 55660
         }
       ]
     }
