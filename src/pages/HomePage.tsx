@@ -38,7 +38,7 @@ import { SelectionActionBar } from "@/components/SelectionActionBar";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
 import { useHomeShortcuts } from "@/hooks/useHomeShortcuts";
 import { useStudyBookmarks, type SavedFileEntry } from "@/hooks/useStudyBookmarks";
-import { PROGRAMS, SEMESTERS } from "@/lib/resources";
+import { PROGRAMS, SEMESTERS, resolveAssetUrl } from "@/lib/resources";
 import {
   useGlobalSearch,
   useResourceExplorer,
@@ -141,12 +141,19 @@ export function HomePage() {
 
   const handlePreviewFile = React.useCallback(
     (file: ResourceFile, overrideProgram?: ProgramId, overrideSemester?: SemesterId) => {
-      setPreviewFile(file);
       bookmarks.recordRecent(
         file,
         overrideProgram ?? program,
         overrideSemester ?? semester
       );
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 639px)").matches
+      ) {
+        window.open(resolveAssetUrl(file.url), "_blank", "noopener,noreferrer");
+        return;
+      }
+      setPreviewFile(file);
     },
     [bookmarks, program, semester]
   );

@@ -219,7 +219,10 @@ function TreeNode({
         </ContextMenuTrigger>
         <ContextMenuContent>
           {onPreviewFile && (
-            <ContextMenuItem onSelect={() => onPreviewFile(node.file)}>
+            <ContextMenuItem
+              onSelect={() => onPreviewFile(node.file)}
+              className="hidden sm:flex"
+            >
               <Eye className="size-4 text-muted-foreground" />
               <span>Quick preview</span>
             </ContextMenuItem>

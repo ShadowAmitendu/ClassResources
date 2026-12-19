@@ -161,7 +161,7 @@ export function FilePreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: DURATION_UI, ease: EASE_OUT }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-3 sm:p-6 backdrop-blur-xs"
+          className="fixed inset-0 z-50 hidden sm:flex items-center justify-center bg-background/80 p-3 sm:p-6 backdrop-blur-xs"
           onClick={onClose}
         >
           <motion.div
