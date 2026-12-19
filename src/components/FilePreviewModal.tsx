@@ -1,6 +1,8 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -205,7 +207,12 @@ export function FilePreviewModal({
                       <ChevronLeft className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Previous file (←)</TooltipContent>
+                  <TooltipContent>
+                    <span className="inline-flex items-center gap-1">
+                      <span>Previous file</span>
+                      <ArrowLeft className="size-3" />
+                    </span>
+                  </TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -220,7 +227,12 @@ export function FilePreviewModal({
                       <ChevronRight className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Next file (→)</TooltipContent>
+                  <TooltipContent>
+                    <span className="inline-flex items-center gap-1">
+                      <span>Next file</span>
+                      <ArrowRight className="size-3" />
+                    </span>
+                  </TooltipContent>
                 </Tooltip>
               </div>
             )}
