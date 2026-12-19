@@ -8,15 +8,13 @@ const ABOUT_SECTIONS: InfoSection[] = [
     badge: "Overview",
     items: [
       <>
-        Class Resources is a free, ad-free web platform and open academic
-        archive dedicated to Bachelor of Computer Applications (BCA) and BBA
-        students.
+        Class Resources is a free, ad-free web archive for Bachelor of Computer
+        Applications (BCA) and BBA students.
       </>,
       <>
-        It curates verified university syllabus documents, comprehensive
-        module-wise lecture notes, continuous assessment submissions (CA1, CA2,
-        PCA1), seminar presentations, and previous question papers into a fast,
-        organized, and searchable interface.
+        It organizes university syllabus documents, module-wise lecture notes,
+        continuous assessment submissions (CA1, CA2, PCA1), seminar decks, and
+        past question papers into one searchable interface.
       </>,
     ],
   },
@@ -36,10 +34,9 @@ const ABOUT_SECTIONS: InfoSection[] = [
         stressful and time-consuming.
       </>,
       <>
-        <strong className="text-foreground">One Bookmarkable Hub: </strong>
-        Class Resources unifies all semester resources under a structured
-        hierarchy (1st through 8th semester), ensuring students can find
-        exactly what they need in seconds.
+        <strong className="text-foreground">One bookmarkable hub: </strong>
+        Class Resources groups all semester files under one hierarchy (1st
+        through 8th semester), so students can find what they need quickly.
       </>,
     ],
   },
@@ -119,9 +116,9 @@ const ABOUT_SECTIONS: InfoSection[] = [
     badge: "Community",
     items: [
       <>
-        Class Resources thrives on student collaboration. If you have class
+        Class Resources relies on student contributions. If you have class
         notes, question papers, assignment solutions, or syllabus updates for
-        any semester, your contributions are warmly welcomed.
+        any semester, you can submit them on GitHub.
       </>,
       <>
         Check out our{" "}

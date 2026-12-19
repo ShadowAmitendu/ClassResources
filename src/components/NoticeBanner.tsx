@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ResourceSubmissionForm } from "@/components/ResourceSubmissionForm";
 import { BLANK_SUBMISSION_ISSUE_URL } from "@/lib/resources";
+import { DURATION_UI, EASE_OUT } from "@/lib/motion";
 import type { ProgramId, SemesterId } from "@/types/resources";
 
 interface NoticeBannerProps {
@@ -27,9 +28,9 @@ export function NoticeBanner({
     return (
       <div className="space-y-4">
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: DURATION_UI, ease: EASE_OUT }}
         >
           <Alert variant="info" className="p-5">
             <Clock className="size-5" />
@@ -67,9 +68,9 @@ export function NoticeBanner({
   if (program === "bca" && semester === "8th") {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: DURATION_UI, ease: EASE_OUT }}
       >
         <Alert variant="warning" className="mt-4 p-5">
           <CalendarOff className="size-5" />
@@ -79,9 +80,8 @@ export function NoticeBanner({
           <AlertDescription className="mt-1.5 space-y-3">
             <p>
               No syllabus has been given or announced by the university yet, so
-              there is no way to curate or add 8th-semester resources at this
-              time. Study materials will be added as soon as the official
-              syllabus is published.
+              there is no way to add 8th-semester resources at this time. Study
+              materials will be added once the official syllabus is published.
             </p>
             <div>
               <Tooltip>
@@ -109,9 +109,9 @@ export function NoticeBanner({
   if (totalFiles === 0) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: DURATION_UI, ease: EASE_OUT }}
       >
         <Alert variant="info" className="mt-4 p-5">
           <Hammer className="size-5" />
@@ -119,9 +119,8 @@ export function NoticeBanner({
           <AlertDescription className="mt-1.5 space-y-3">
             <p>
               Content for {program.toUpperCase()} {semester.toUpperCase()} SEMESTER is going to be added
-              later as files are collected, but without any guarantee of
-              availability or specific timeline. Student contributions are always
-              welcome!
+              later as files are collected, without any guarantee of
+              availability or specific timeline. Student contributions are welcome.
             </p>
             <div>
               <Tooltip>

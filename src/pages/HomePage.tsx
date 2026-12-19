@@ -1,13 +1,10 @@
 import * as React from "react";
 import { useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ChevronsDownUp,
   ChevronsUpDown,
-  Download,
   Globe,
-  Loader2,
   Search,
   Share2,
   X,
@@ -34,16 +31,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FilePreviewModal } from "@/components/FilePreviewModal";
+import { GlobalSearchResults } from "@/components/GlobalSearchResults";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PinnedSection } from "@/components/PinnedSection";
+import { SelectionActionBar } from "@/components/SelectionActionBar";
 import { TreeExplorerView } from "@/components/TreeExplorerView";
+import { useHomeShortcuts } from "@/hooks/useHomeShortcuts";
 import { useStudyBookmarks, type SavedFileEntry } from "@/hooks/useStudyBookmarks";
-import {
-  PROGRAMS,
-  SEMESTERS,
-  formatBytes,
-  getFileMeta,
-} from "@/lib/resources";
+import { PROGRAMS, SEMESTERS } from "@/lib/resources";
 import {
   useGlobalSearch,
   useResourceExplorer,
@@ -185,81 +180,19 @@ export function HomePage() {
     }
   }, [program, semester, searchQuery]);
 
-  React.useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isEditable =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
-
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
-        return;
-      }
-
-      if (previewFile) return;
-
-      if (e.key === "Escape") {
-        if (document.activeElement === searchInputRef.current) {
-          if (searchQuery) {
-            setSearchQuery("");
-          } else {
-            searchInputRef.current?.blur();
-          }
-          return;
-        }
-        if (searchQuery) {
-          setSearchQuery("");
-          return;
-        }
-        if (explorer.selectedPaths.size > 0) {
-          explorer.clearSelection();
-        }
-        return;
-      }
-
-      if (isEditable || e.ctrlKey || e.metaKey || e.altKey) return;
-
-      if (e.key === "/") {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        return;
-      }
-
-      const lower = e.key.toLowerCase();
-      if (lower === "e") {
-        e.preventDefault();
-        explorer.toggleExpandAll();
-        return;
-      }
-
-      if (lower === "p") {
-        e.preventDefault();
-        updateParams({ program: program === "bca" ? "bba" : "bca", q: "" });
-        return;
-      }
-
-      if (lower === "d" && explorer.selectedPaths.size > 0 && !explorer.downloadingKey) {
-        e.preventDefault();
-        explorer.downloadSelection();
-        return;
-      }
-
-      const semIndex = Number(e.key) - 1;
-      if (semIndex >= 0 && semIndex < SEMESTERS.length) {
-        e.preventDefault();
-        updateParams({ sem: SEMESTERS[semIndex].id, q: "" });
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [searchQuery, explorer, previewFile, program, updateParams]);
+  useHomeShortcuts({
+    searchInputRef,
+    searchQuery,
+    previewOpen: Boolean(previewFile),
+    program,
+    selectedCount: explorer.selectedPaths.size,
+    downloadingKey: explorer.downloadingKey,
+    onSearchChange: setSearchQuery,
+    onClearSelection: explorer.clearSelection,
+    onToggleExpandAll: explorer.toggleExpandAll,
+    onDownloadSelection: explorer.downloadSelection,
+    onUpdateParams: updateParams,
+  });
 
   const handleProgramChange = (val: string) => {
     updateParams({ program: val as ProgramId, q: "" });
@@ -272,8 +205,6 @@ export function HomePage() {
   const footerUpdated = explorer.lastUpdated
     ? `Updated ${explorer.lastUpdated}`
     : "Class Resources";
-
-  const zippingSelected = explorer.downloadingKey === "selection";
 
   return (
     <Layout
@@ -474,67 +405,13 @@ export function HomePage() {
           </Tooltip>
         </div>
 
-        {/* Floating Bottom Selection Action Bar */}
-        <AnimatePresence>
-          {explorer.selectedPaths.size > 0 && (
-            <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 pointer-events-none">
-              <motion.div
-                initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 16, scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                className="pointer-events-auto w-full max-w-xl flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/95 backdrop-blur px-4 py-2.5 shadow-lg"
-              >
-                <div className="flex items-center gap-2 text-sm">
-                  <Badge variant="default">{explorer.selectedPaths.size}</Badge>
-                  <span className="font-medium">
-                    file{explorer.selectedPaths.size === 1 ? "" : "s"} selected
-                  </span>
-                  {explorer.selectedTotalSize > 0 && (
-                    <span className="hidden sm:inline text-xs text-muted-foreground tabular-nums">
-                      · {formatBytes(explorer.selectedTotalSize)}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        size="sm"
-                        onClick={explorer.clearSelection}
-                        className="h-8 text-xs"
-                      >
-                        <X className="size-3.5" />
-                        <span>Clear</span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Clear selected files</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        size="sm"
-                        disabled={Boolean(explorer.downloadingKey)}
-                        onClick={explorer.downloadSelection}
-                        className="h-8 text-xs"
-                      >
-                        {zippingSelected ? (
-                          <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                          <Download className="size-3.5" />
-                        )}
-                        <span>
-                          {zippingSelected ? "Zipping…" : "Download selected (.zip)"}
-                        </span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Download selected files as .zip</TooltipContent>
-                  </Tooltip>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        <SelectionActionBar
+          selectedCount={explorer.selectedPaths.size}
+          selectedTotalSize={explorer.selectedTotalSize}
+          downloadingKey={explorer.downloadingKey}
+          onClear={explorer.clearSelection}
+          onDownload={explorer.downloadSelection}
+        />
 
         {/* Pinned & Recently Viewed */}
         <PinnedSection
@@ -547,82 +424,17 @@ export function HomePage() {
 
         {/* Cross-Semester Global Search Results */}
         {globalSearch && searchQuery.trim() ? (
-          <div className="rounded-lg border bg-card overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b bg-muted/20 px-4 py-2.5">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <Globe className="size-4 text-primary" />
-                <span>
-                  All {program.toUpperCase()} semesters
-                </span>
-                <Badge variant="secondary" className="text-[11px] font-normal">
-                  {global.results.length}
-                </Badge>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setGlobalSearch(false)}
-                className="h-7 px-2.5 text-xs"
-              >
-                Current sem only
-              </Button>
-            </div>
-            {global.loading ? (
-              <div className="p-4 space-y-2">
-                <Skeleton className="h-9 w-full" />
-                <Skeleton className="h-9 w-full" />
-              </div>
-            ) : global.results.length === 0 ? (
-              <div className="p-6 text-center text-sm text-muted-foreground">
-                No matching files found across {program.toUpperCase()} semesters.
-              </div>
-            ) : (
-              <div className="divide-y">
-                {global.results.slice(0, 50).map((hit) => {
-                  const meta = getFileMeta(hit.file.name);
-                  const FileIcon = meta.Icon;
-                  const sizeStr = formatBytes(hit.file.size);
-                  return (
-                    <div
-                      key={`${hit.semester}:${hit.file.path}`}
-                      className="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-muted/40 transition-colors"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handlePreviewFile(hit.file, program, hit.semester)
-                        }
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
-                      >
-                        <FileIcon className={`size-4 shrink-0 ${meta.colorClass}`} />
-                        <span className="truncate font-medium">
-                          {hit.file.name}
-                        </span>
-                      </button>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {sizeStr && (
-                          <span className="hidden sm:inline text-[11px] text-muted-foreground tabular-nums">
-                            {sizeStr}
-                          </span>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            updateParams({ sem: hit.semester });
-                            setGlobalSearch(false);
-                          }}
-                          className="h-6 px-2 text-[11px]"
-                        >
-                          {hit.semester.toUpperCase()} · {hit.categoryTitle}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <GlobalSearchResults
+            program={program}
+            loading={global.loading}
+            results={global.results}
+            onCloseGlobal={() => setGlobalSearch(false)}
+            onPreviewFile={handlePreviewFile}
+            onJumpToSemester={(sem) => {
+              updateParams({ sem });
+              setGlobalSearch(false);
+            }}
+          />
         ) : explorer.loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
@@ -640,30 +452,20 @@ export function HomePage() {
         ) : (
           <>
             {explorer.totalFiles > 0 && (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${program}-${semester}`}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <TreeExplorerView
-                    categories={explorer.categories}
-                    searchQuery={searchQuery}
-                    downloadingKey={explorer.downloadingKey}
-                    pinnedPaths={bookmarks.pinnedPaths}
-                    onToggleFolder={explorer.toggleFolder}
-                    onToggleFiles={explorer.toggleFiles}
-                    onDownloadCategory={explorer.downloadCategory}
-                    onDownloadFolder={explorer.downloadFolder}
-                    onPreviewFile={(file) => handlePreviewFile(file)}
-                    onTogglePin={(file) =>
-                      bookmarks.togglePin(file, program, semester)
-                    }
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <TreeExplorerView
+                categories={explorer.categories}
+                searchQuery={searchQuery}
+                downloadingKey={explorer.downloadingKey}
+                pinnedPaths={bookmarks.pinnedPaths}
+                onToggleFolder={explorer.toggleFolder}
+                onToggleFiles={explorer.toggleFiles}
+                onDownloadCategory={explorer.downloadCategory}
+                onDownloadFolder={explorer.downloadFolder}
+                onPreviewFile={(file) => handlePreviewFile(file)}
+                onTogglePin={(file) =>
+                  bookmarks.togglePin(file, program, semester)
+                }
+              />
             )}
             <NoticeBanner
               program={program}

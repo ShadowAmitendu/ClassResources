@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { DURATION_UI, EASE_OUT } from "@/lib/motion";
 import { formatBytes, getFileMeta, resolveAssetUrl } from "@/lib/resources";
 import type { ResourceFile } from "@/types/resources";
 
@@ -133,10 +135,8 @@ export function FilePreviewModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [file, prevFile, nextFile, onClose, onSelectFile]);
 
-  if (!file || !meta) return null;
-
-  const FileIcon = meta.Icon;
-  const sizeLabel = formatBytes(file.size);
+  const FileIcon = meta?.Icon;
+  const sizeLabel = file ? formatBytes(file.size) : "";
 
   const handleCopyText = async () => {
     if (!textContent) return;
@@ -149,17 +149,27 @@ export function FilePreviewModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Preview ${file.name}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-3 sm:p-6 backdrop-blur-xs"
-      onClick={onClose}
-    >
-      <div
-        className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border bg-card shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {file && meta && FileIcon && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Preview ${file.name}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: DURATION_UI, ease: EASE_OUT }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-3 sm:p-6 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: DURATION_UI, ease: EASE_OUT }}
+            className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border bg-card shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/25 px-3 py-2.5 sm:px-4">
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -360,7 +370,9 @@ export function FilePreviewModal({
             </div>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -107,7 +107,7 @@ const CHANGELOG_SECTIONS: InfoSection[] = [
   },
   {
     title: "7th Semester Launch & Syllabus",
-    badge: "August 4 – 5, 2026",
+    badge: "August 4 to 5, 2026",
     items: [
       <>
         <strong className="text-foreground">7th Semester Syllabus:</strong>{" "}
@@ -122,32 +122,32 @@ const CHANGELOG_SECTIONS: InfoSection[] = [
   },
   {
     title: "6th Semester Exam Prep Notes & Dark Mode",
-    badge: "June 5 – 22, 2026",
+    badge: "June 5 to 22, 2026",
     items: [
       <>
         <strong className="text-foreground">Computer Networking:</strong> Full
-        exam prep bundle (<code>Module 1.pdf</code> – <code>Module 7.pdf</code>)
+        exam prep bundle (<code>Module 1.pdf</code> to <code>Module 7.pdf</code>)
         and acronyms notes.
       </>,
       <>
         <strong className="text-foreground">Java EE / Advanced Java:</strong>{" "}
-        Added exam notes covering <code>Module 1.pdf</code> –{" "}
+        Added exam notes covering <code>Module 1.pdf</code> to{" "}
         <code>Module 6.pdf</code>.
       </>,
       <>
         <strong className="text-foreground">UNIX and Shell Programming:</strong>{" "}
-        Complete module notes (M1–M8).
+        Complete module notes (M1 to M8).
       </>,
       <>
         <strong className="text-foreground">Minor Subjects:</strong> Career
-        Planning &amp; Management (M1–M4) and Customer Relationship Management
-        (M1–M5).
+        Planning &amp; Management (M1 to M4) and Customer Relationship Management
+        (M1 to M5).
       </>,
     ],
   },
   {
     title: "Project Genesis, CA1/CA2 Assignments & Syllabus",
-    badge: "January 25 – March 25, 2026",
+    badge: "January 25 to March 25, 2026",
     items: [
       <>
         <strong className="text-foreground">Repository Creation:</strong> Initial

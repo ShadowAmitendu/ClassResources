@@ -142,8 +142,8 @@ const TERMS_SECTIONS: InfoSection[] = [
       <>
         <strong className="text-foreground">8th Semester Content:</strong> The
         university has not officially provided or released an 8th-semester
-        syllabus yet; consequently, no syllabus or course materials can be
-        curated or guaranteed until official curricula are published.
+        syllabus yet. No syllabus or course materials can be added until
+        official curricula are published.
       </>,
       <>
         <strong className="text-foreground">As-Is Basis:</strong> All files are

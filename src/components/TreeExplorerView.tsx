@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { DURATION_UI, EASE_OUT, SPRING_CRISP } from "@/lib/motion";
 import {
   CheckSquare,
   Copy,
@@ -308,7 +309,7 @@ function TreeNode({
                     key={node.open ? "open" : "closed"}
                     initial={{ scale: 0.85, rotate: node.open ? -6 : 6 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 24 }}
+                    transition={SPRING_CRISP}
                     className="inline-flex shrink-0"
                   >
                     {node.open ? (
@@ -340,7 +341,7 @@ function TreeNode({
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: DURATION_UI, ease: EASE_OUT }}
                   className="overflow-hidden"
                 >
                   <div className="ml-4 mt-0.5 mb-1.5 mr-1.5 flex flex-col gap-1 border-l border-border/80 pl-3">

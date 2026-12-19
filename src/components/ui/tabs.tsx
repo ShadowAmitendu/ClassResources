@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { motion } from "framer-motion";
+import { SPRING_CRISP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface TabsContextValue {
@@ -78,7 +79,7 @@ const TabsTrigger = React.forwardRef<
       {isActive && (
         <motion.span
           layoutId={ctx.layoutId}
-          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          transition={SPRING_CRISP}
           className="absolute inset-0 rounded-md bg-primary shadow-xs"
         />
       )}

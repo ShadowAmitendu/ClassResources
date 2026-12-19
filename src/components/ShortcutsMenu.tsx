@@ -13,6 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { isEditableElement } from "@/lib/utils";
 
 interface ShortcutItem {
   keys: string[];
@@ -23,7 +24,7 @@ const SHORTCUTS: ShortcutItem[] = [
   { keys: ["/", "Ctrl K"], description: "Focus search" },
   { keys: ["Esc"], description: "Clear search or selection" },
   { keys: ["E"], description: "Expand / collapse all folders" },
-  { keys: ["1 – 8"], description: "Switch semester" },
+  { keys: ["1-8"], description: "Switch semester" },
   { keys: ["P"], description: "Toggle BCA / BBA" },
   { keys: ["D"], description: "Download selected (.zip)" },
   { keys: ["?"], description: "Toggle shortcuts menu" },
@@ -34,15 +35,7 @@ export function ShortcutsMenu() {
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isEditable =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
-
-      if (isEditable) return;
+      if (isEditableElement(e.target)) return;
 
       if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();

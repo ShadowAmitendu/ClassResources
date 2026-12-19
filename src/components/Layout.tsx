@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccessibilityMenu } from "@/components/AccessibilityMenu";
 import { ShortcutsMenu } from "@/components/ShortcutsMenu";
 import { GITHUB_REPO_URL } from "@/lib/resources";
+import { SPRING_CRISP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -41,8 +42,8 @@ export function Layout({
 
   React.useEffect(() => {
     document.title = pageTitle
-      ? `${pageTitle} — Class Resources`
-      : "Class Resources — BCA & BBA Academic Hub";
+      ? `${pageTitle} | Class Resources`
+      : "Class Resources | BCA & BBA Academic Hub";
   }, [pageTitle]);
 
   return (
@@ -104,7 +105,7 @@ export function Layout({
                     {active && (
                       <motion.span
                         layoutId="active-nav-indicator"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        transition={SPRING_CRISP}
                         className="absolute inset-x-0 -bottom-[1px] h-0.5 rounded-full bg-primary"
                       />
                     )}
